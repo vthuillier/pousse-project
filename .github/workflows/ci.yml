@@ -41,7 +41,7 @@ jobs:
       - name: Configuration Compose valide (tous les modes)
         working-directory: serveur
         run: |
-          export POUSSE_DOMAINE=pousse.example.org POUSSE_UID=1000 POUSSE_GID=1000
+          export POUSSE_DOMAINE=pousse.example.org TRAEFIK_CERTRESOLVER=le TRAEFIK_RESEAU=proxy POUSSE_UID=1000 POUSSE_GID=1000
           docker compose -f compose.yml config -q
           docker compose -f compose.yml -f compose.traefik.yml config -q
           docker compose -f compose.yml -f compose.tailscale.yml config -q
