@@ -1,0 +1,38 @@
+name: Publication
+
+# Une étiquette v* (ex. v1.1.0) construit l'APK et crée la publication GitHub.
+on:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+jobs:
+  apk:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npm test -- --watch=false
+      - run: npx ng build
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: android
+      - name: Nommer l'APK
+        run: cp android/app/build/outputs/apk/debug/app-debug.apk "pousse-${GITHUB_REF_NAME}-debug.apk"
+      - name: Publication GitHub
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" "pousse-${GITHUB_REF_NAME}-debug.apk" \
+            --title "Pousse $GITHUB_REF_NAME" --generate-notes

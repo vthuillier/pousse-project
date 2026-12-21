@@ -84,3 +84,12 @@ L'état de la synchro s'affiche sous le prénom, sur l'accueil ; un échec affic
 - Le QR code contient la clé du carnet et l'identifiant du dossier, sans expiration : il ne se montre qu'en face à face.
 - Le profil de l'enfant est remplacé en entier lors de la synchro : le plus récent l'emporte.
 - `org.pousse.app` est un identifiant provisoire, à confirmer avec le dépôt du nom.
+
+## Intégration continue
+
+Trois workflows dans `.github/workflows/` :
+- `ci.yml` (chaque push et pull request) : vérification des types, tests, build de l'app (aussi sous `/app/`), contrôle du serveur auto-hébergé (shellcheck, Compose, image d'administration) et APK debug en artefact.
+- `release.yml` : pousser une étiquette `v*` (`git tag v1.1.0 && git push --tags`) crée la publication GitHub avec l'APK.
+- `deploy-web.yml` : déploiement manuel de la version web sur votre serveur (secrets `DEPLOY_*`, voir le fichier).
+
+Les APK de la CI sont signés avec la clé de debug du runner : la connexion Google Drive n'y fonctionne pas (SHA-1 inconnu de Google Cloud). Pour Drive, construisez l'APK sur votre machine ou ajoutez une clé de signature stable.

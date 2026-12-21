@@ -1,0 +1,79 @@
+name: CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  app:
+    name: Tests et build de l'app
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - run: npx tsc --noEmit -p tsconfig.app.json
+      - run: npm test -- --watch=false
+      - run: npx ng build
+      - name: Build web sous /app/ (comme sur le serveur)
+        run: npx ng build --base-href /app/ --output-path "$RUNNER_TEMP/web"
+
+  serveur:
+    name: Serveur auto-hébergé
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Scripts shell
+        run: |
+          sudo apt-get install -y shellcheck >/dev/null
+          shellcheck -S error serveur/*.sh
+      - name: Configuration Compose valide (tous les modes)
+        working-directory: serveur
+        run: |
+          export POUSSE_DOMAINE=pousse.example.org POUSSE_UID=1000 POUSSE_GID=1000
+          docker compose -f compose.yml config -q
+          docker compose -f compose.yml -f compose.traefik.yml config -q
+          docker compose -f compose.yml -f compose.tailscale.yml config -q
+          docker compose -f compose.yml -f compose.web.yml config -q
+      - name: Image du service d'administration
+        run: docker build -t pousse-serveur:ci serveur/admin
+      - name: Syntaxe du service d'administration
+        run: node --check serveur/admin/admin.mjs
+
+  android:
+    name: APK Android (debug)
+    runs-on: ubuntu-latest
+    needs: app
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 21
+      - uses: gradle/actions/setup-gradle@v4
+      - run: npm ci
+      - run: npx ng build
+      - run: npx cap sync android
+      - run: ./gradlew assembleDebug
+        working-directory: android
+      - uses: actions/upload-artifact@v4
+        with:
+          name: pousse-debug-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
+          retention-days: 14

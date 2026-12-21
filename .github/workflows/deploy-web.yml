@@ -1,0 +1,36 @@
+name: Déployer la version web
+
+# Manuel : publie https://<domaine>/app/ sur votre serveur avec serveur/publier-web.sh.
+# Secrets du dépôt à créer : DEPLOY_SSH_KEY (clé privée dédiée), DEPLOY_HOST (utilisateur@serveur),
+# DEPLOY_KNOWN_HOSTS (sortie de `ssh-keyscan serveur`), et DEPLOY_PATH (facultatif, défaut pousse/serveur).
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci
+      - name: Clé SSH
+        env:
+          KEY: ${{ secrets.DEPLOY_SSH_KEY }}
+          KNOWN: ${{ secrets.DEPLOY_KNOWN_HOSTS }}
+        run: |
+          install -m 700 -d ~/.ssh
+          printf '%s\n' "$KEY" > ~/.ssh/id_deploy && chmod 600 ~/.ssh/id_deploy
+          printf '%s\n' "$KNOWN" > ~/.ssh/known_hosts
+          printf 'Host *\n  IdentityFile ~/.ssh/id_deploy\n  StrictHostKeyChecking yes\n' > ~/.ssh/config
+      - name: Publier
+        env:
+          HOST: ${{ secrets.DEPLOY_HOST }}
+          CHEMIN: ${{ secrets.DEPLOY_PATH }}
+        run: ./serveur/publier-web.sh "$HOST" ${CHEMIN:+"$CHEMIN"}
