@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Pousse</string>
+    <string name="title_activity_main">Pousse</string>
+    <string name="package_name">org.pousse.app</string>
+    <string name="custom_url_scheme">org.pousse.app</string>
+</resources>

@@ -1,0 +1,246 @@
+{
+  "meta": {
+    "id": "calendrier-vaccinal-2026",
+    "version": "2026 (juillet 2026)",
+    "publishedAt": "2026-07-01",
+    "transcribedAt": "2026-12-21",
+    "reviewedBy": null,
+    "status": "transcrit-non-relu",
+    "source": {
+      "title": "Calendrier des vaccinations et recommandations vaccinales 2026 (juillet 2026), tableau 4.1 « chez les enfants et les adolescents » et chapitres 2.x",
+      "publisher": "Ministère de la Santé",
+      "url": "https://sante.gouv.fr/IMG/pdf/2026_07_calendrier_vaccinal-2026_a4_93p_v11.pdf"
+    },
+    "notes": "Transcrit à la main depuis le PDF officiel de 93 pages (page « Le calendrier des vaccinations » : https://www.sante.fr/le-calendrier-des-vaccinations, lien vers le PDF ci-dessus).\nLe serveur sante.gouv.fr refuse le téléchargement automatisé (« Request Rejected ») : le fichier réellement lu est une copie du même document (« Calendrier des vaccinations et recommandations vaccinales 2026 », Juillet 2026, 93 pages) hébergée sur https://res.cloudinary.com/dpkkwt8w0/raw/upload/v1786964353/2026-08/CALENDRIER%202026.pdf, téléchargée le 2026-12-21. Authenticité par rapport au PDF de sante.gouv.fr non vérifiée octet à octet : À CONFIRMER à la relecture.\nsha256 du PDF lu : e2cbd96672e35a3469df118638e32a94b7b8068aa8d9849a8463e7db0f466743\nPages utilisées : tableau 4.1 (p. 58, âges lus sur l’image de la page) ; obligations et schémas : chapitres 2.5, 2.9, 2.10, 2.11, 2.12, 2.13, 2.17, 2.18 et rubrique « Points-clefs » (p. 5-6).\nObligatoire selon la source : DTCaP, Hib, hépatite B, pneumocoque et ROR pour les enfants nés à compter du 1er janvier 2018 ; méningocoques ACWY et B pour les enfants nés à compter du 1er janvier 2023. Les autres vaccins sont « recommandés » (mandatory = false).\nPérimètre : recommandations générales du nourrisson à l’adolescent (tableau 4.1, partie « Recommandations générales » et rattrapages de 15 ans et plus). Non repris : populations particulières ou à risque, rattrapages transitoires 2-4 ans, hépatite B de rattrapage, calendriers Guyane/Mayotte/Réunion/Antilles, grippe, Covid-19, BCG.\nLes âges sont des âges réels (jamais l’âge corrigé), y compris pour les prématurés. Tout âge « cible » est le début de la fenêtre indiquée dans le libellé.\nVérification partielle le 2026-12-21 : le PDF de sante.gouv.fr renvoie désormais « Page non trouvée » (HTTP 404, même avec un User-Agent de navigateur) et n’a pas pu être lu. Les étapes du nourrisson ont été contrôlées contre la page officielle Vaccination Info Service « Nourrissons et enfants (de la naissance à 10 ans) », mise à jour le 03.05.2026 (https://vaccination-info-service.fr/La-vaccination-au-cours-de-la-vie/nourrissons-et-enfants-de-la-naissance-a-10-ans, sha256 f1f536cf37b042b436daedc30e9905c17e6c34df47756df25f14cbbb69efc7b7) : DTCaP-Hib-HepB et pneumocoque à 2, 4 et 11 mois ; ROR à 12 et 16-18 mois ; méningocoque B à 3, 5 et 12 mois ; ACWY à 6 et 12 mois (B et ACWY obligatoires pour les nés depuis le 01/01/2023, les autres de la liste pour les nés depuis le 01/01/2018) ; rotavirus et anticorps monoclonal VRS recommandés ; rappel DTCaP à 6 ans. Aucun écart avec ce JSON. Le détail (rotavirus 2-3-4 mois, adolescents) reste vérifié uniquement contre la copie cloudinary.\nNon relu par un professionnel de santé."
+  },
+  "steps": [
+    {
+      "id": "naissance",
+      "ageLabel": "Naissance",
+      "ageMonths": 0,
+      "vaccines": [
+        {
+          "name": "Anticorps monoclonal contre le VRS (Beyfortus)",
+          "mandatory": false,
+          "note": "Immunisation (et non vaccin) dès la naissance pour les nourrissons nés pendant la campagne, avant la saison d’épidémie sinon ; réservée aux enfants dont la mère n’a pas reçu Abrysvo pendant la grossesse."
+        }
+      ]
+    },
+    {
+      "id": "m2",
+      "ageLabel": "2 mois",
+      "ageMonths": 2,
+      "vaccines": [
+        {
+          "name": "Diphtérie, tétanos, coqueluche acellulaire, poliomyélite (DTCaP)",
+          "mandatory": true,
+          "note": "1re injection de la primovaccination (vaccin hexavalent DTCaP-Hib-HepB)."
+        },
+        {
+          "name": "Haemophilus influenzae b (Hib)",
+          "mandatory": true
+        },
+        {
+          "name": "Hépatite B",
+          "mandatory": true
+        },
+        {
+          "name": "Pneumocoque (PnC)",
+          "mandatory": true
+        },
+        {
+          "name": "Rotavirus",
+          "mandatory": false,
+          "note": "1re dose (Rotarix ou RotaTeq) ; schéma complet avec le même vaccin."
+        }
+      ]
+    },
+    {
+      "id": "m3",
+      "ageLabel": "3 mois",
+      "ageMonths": 3,
+      "vaccines": [
+        {
+          "name": "Méningocoque B",
+          "mandatory": true,
+          "note": "1re dose (enfants nés à compter du 1er janvier 2023)."
+        },
+        {
+          "name": "Rotavirus",
+          "mandatory": false,
+          "note": "2e dose (dernière dose pour Rotarix ; 2e sur 3 pour RotaTeq)."
+        }
+      ]
+    },
+    {
+      "id": "m4",
+      "ageLabel": "4 mois",
+      "ageMonths": 4,
+      "vaccines": [
+        {
+          "name": "Diphtérie, tétanos, coqueluche acellulaire, poliomyélite (DTCaP)",
+          "mandatory": true,
+          "note": "2e injection de la primovaccination."
+        },
+        {
+          "name": "Haemophilus influenzae b (Hib)",
+          "mandatory": true
+        },
+        {
+          "name": "Hépatite B",
+          "mandatory": true
+        },
+        {
+          "name": "Pneumocoque (PnC)",
+          "mandatory": true
+        },
+        {
+          "name": "Rotavirus (3e dose, RotaTeq uniquement)",
+          "mandatory": false,
+          "note": "Le tableau du calendrier indique « +/- Rota » : 3e dose seulement avec RotaTeq."
+        }
+      ]
+    },
+    {
+      "id": "m5",
+      "ageLabel": "5 mois",
+      "ageMonths": 5,
+      "vaccines": [
+        {
+          "name": "Méningocoque B",
+          "mandatory": true,
+          "note": "2e dose (enfants nés à compter du 1er janvier 2023)."
+        }
+      ]
+    },
+    {
+      "id": "m6",
+      "ageLabel": "6 mois",
+      "ageMonths": 6,
+      "vaccines": [
+        {
+          "name": "Méningocoque ACWY (vaccin conjugué)",
+          "mandatory": true,
+          "note": "1re dose, Nimenrix (enfants nés à compter du 1er janvier 2023)."
+        }
+      ]
+    },
+    {
+      "id": "m11",
+      "ageLabel": "11 mois",
+      "ageMonths": 11,
+      "vaccines": [
+        {
+          "name": "Diphtérie, tétanos, coqueluche acellulaire, poliomyélite (DTCaP)",
+          "mandatory": true,
+          "note": "Rappel."
+        },
+        {
+          "name": "Haemophilus influenzae b (Hib)",
+          "mandatory": true,
+          "note": "Rappel."
+        },
+        {
+          "name": "Hépatite B",
+          "mandatory": true,
+          "note": "Rappel."
+        },
+        {
+          "name": "Pneumocoque (PnC)",
+          "mandatory": true,
+          "note": "Rappel."
+        }
+      ]
+    },
+    {
+      "id": "m12",
+      "ageLabel": "12 mois",
+      "ageMonths": 12,
+      "vaccines": [
+        {
+          "name": "Méningocoque B",
+          "mandatory": true,
+          "note": "Rappel (enfants nés à compter du 1er janvier 2023)."
+        },
+        {
+          "name": "Méningocoque ACWY (vaccin conjugué)",
+          "mandatory": true,
+          "note": "Rappel, Nimenrix ou MenQuadfi (enfants nés à compter du 1er janvier 2023)."
+        },
+        {
+          "name": "Rougeole, oreillons, rubéole (ROR)",
+          "mandatory": true,
+          "note": "1re dose."
+        }
+      ]
+    },
+    {
+      "id": "m16-18",
+      "ageLabel": "16–18 mois",
+      "ageMonths": 16,
+      "vaccines": [
+        {
+          "name": "Rougeole, oreillons, rubéole (ROR)",
+          "mandatory": true,
+          "note": "2e dose, entre 16 et 18 mois."
+        }
+      ]
+    },
+    {
+      "id": "a6",
+      "ageLabel": "6 ans",
+      "ageMonths": 72,
+      "vaccines": [
+        {
+          "name": "Diphtérie, tétanos, coqueluche acellulaire, poliomyélite (DTCaP)",
+          "mandatory": false,
+          "note": "Rappel recommandé à 6 ans (doses entières)."
+        }
+      ]
+    },
+    {
+      "id": "a11-14",
+      "ageLabel": "11–14 ans",
+      "ageMonths": 132,
+      "vaccines": [
+        {
+          "name": "Diphtérie, tétanos, coqueluche acellulaire, poliomyélite (dTcaP)",
+          "mandatory": false,
+          "note": "Rappel entre 11 et 13 ans (doses réduites ; DTCaP à doses entières si pas de rappel coquelucheux à 6 ans)."
+        },
+        {
+          "name": "Papillomavirus humains (HPV)",
+          "mandatory": false,
+          "note": "Filles et garçons de 11 à 14 ans révolus : 2 doses espacées de 5 à 13 mois (Gardasil 9)."
+        },
+        {
+          "name": "Méningocoque ACWY (vaccin conjugué)",
+          "mandatory": false,
+          "note": "1 dose entre 11 et 14 ans, quel que soit le statut vaccinal antérieur."
+        }
+      ]
+    },
+    {
+      "id": "a15-24",
+      "ageLabel": "15 ans et plus (rattrapage)",
+      "ageMonths": 180,
+      "vaccines": [
+        {
+          "name": "Papillomavirus humains (HPV)",
+          "mandatory": false,
+          "note": "Rattrapage de 15 à 26 ans révolus : 3 doses selon le schéma 0, 2, 6 mois (Gardasil 9)."
+        },
+        {
+          "name": "Méningocoque ACWY (vaccin conjugué)",
+          "mandatory": false,
+          "note": "Rattrapage : 1 dose entre 15 et 24 ans révolus."
+        },
+        {
+          "name": "Méningocoque B",
+          "mandatory": false,
+          "note": "Peut être proposée de 15 à 24 ans révolus."
+        }
+      ]
+    }
+  ]
+}

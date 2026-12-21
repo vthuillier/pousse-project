@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Croissance</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6C5CE7}a:hover{color:#5444D6}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FB; font-family: Nunito, sans-serif; color: #1E2235; display: flex; flex-direction: column; padding: 20px 20px 24px; gap: 14px; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px">Croissance de Léa</h1>
+  </div>
+  <div role="tablist" aria-label="Mesure affichée" style="display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 4px; background: #E9EBF3; border-radius: 14px; padding: 4px">
+    <button type="button" role="tab" aria-selected="true" style="height: 38px; border-radius: 11px; border: none; background: #FFFFFF; font-family: Nunito, sans-serif; font-weight: 800; font-size: 14px; color: #0E6E65; cursor: pointer">Taille</button>
+    <button type="button" role="tab" aria-selected="false" style="height: 38px; border-radius: 11px; border: none; background: transparent; font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px; color: #5B6178; cursor: pointer">Poids</button>
+    <button type="button" role="tab" aria-selected="false" style="height: 38px; border-radius: 11px; border: none; background: transparent; font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px; color: #5B6178; cursor: pointer">Crâne</button>
+    <button type="button" role="tab" aria-selected="false" style="height: 38px; border-radius: 11px; border: none; background: transparent; font-family: Nunito, sans-serif; font-weight: 700; font-size: 14px; color: #5B6178; cursor: pointer">IMC</button>
+  </div>
+  <div style="background: #13877C; border-radius: 20px; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; color: #FFFFFF">
+    <div style="display: flex; flex-direction: column">
+      <span style="font-size: 13px; font-weight: 700; color: #D5F2EE">Dernière mesure · 9 déc. 2026</span>
+      <span style="font-family: Fredoka, sans-serif; font-weight: 600; font-size: 30px; line-height: 1.1">72 cm</span>
+    </div>
+    <span style="background: #FFFFFF; color: #0B5A52; border-radius: 999px; padding: 7px 12px; font-size: 13px; font-weight: 800">58e percentile</span>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 10px 6px 6px; border: 1.5px solid #E6E8F0">
+    <svg role="img" aria-label="Courbe de taille de Léa de 0 à 24 mois, entre les courbes de référence OMS" width="338" height="282" viewBox="0 0 338 282" fill="none" style="display: block">
+      <g stroke="#EEF0F6" stroke-width="1">
+        <path d="M40 231.5H324M40 184.5H324M40 137.5H324M40 90.5H324M40 43.5H324"/>
+      </g>
+      <g font-family="Nunito, sans-serif" font-size="11" font-weight="700" fill="#5B6178">
+        <text x="32" y="235" text-anchor="end">50</text><text x="32" y="188" text-anchor="end">60</text><text x="32" y="141" text-anchor="end">70</text><text x="32" y="94" text-anchor="end">80</text><text x="32" y="47" text-anchor="end">90</text>
+        <text x="40" y="274" text-anchor="middle">0</text><text x="110" y="274" text-anchor="middle">6</text><text x="180" y="274" text-anchor="middle">12</text><text x="250" y="274" text-anchor="middle">18</text><text x="320" y="274" text-anchor="middle">24 mois</text>
+      </g>
+      <path d="M40 217.9 L110 136.1 L180 94.3 L250 60 L320 29.9 L320 90.5 L250 114.5 L180 142.7 L110 178.9 L40 253.1 Z" fill="#DDF4F1"/>
+      <path d="M40 235.7 L110 157.7 L180 118.7 L250 87.2 L320 60.4" stroke="#7CC7BE" stroke-width="1.5"/>
+      <path d="M156.7 22V258" stroke="#B8BCCC" stroke-width="1" stroke-dasharray="3 4"/>
+      <text x="160" y="30" font-family="Nunito, sans-serif" font-size="11" font-weight="800" fill="#5B6178">aujourd'hui</text>
+      <path d="M156.7 128.1 L180 116.4 L250 84.9 L320 57.6" stroke="#6C5CE7" stroke-width="2.5" stroke-dasharray="6 5" stroke-linecap="round"/>
+      <path d="M40 231.5 L63.3 196.3 L86.7 172.8 L110 154 L145 135.2 L156.7 128.1" stroke="#0E6E65" stroke-width="2.5" stroke-linejoin="round"/>
+      <g fill="#FFFFFF" stroke="#0E6E65" stroke-width="2.5">
+        <circle cx="40" cy="231.5" r="4.5"/><circle cx="63.3" cy="196.3" r="4.5"/><circle cx="86.7" cy="172.8" r="4.5"/><circle cx="110" cy="154" r="4.5"/><circle cx="145" cy="135.2" r="4.5"/>
+      </g>
+      <circle cx="156.7" cy="128.1" r="6.5" fill="#0E6E65" stroke="#FFFFFF" stroke-width="2.5"/>
+    </svg>
+  </div>
+  <div style="display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; font-size: 12.5px; font-weight: 700; color: #3D4258">
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 12px; border-radius: 3px; background: #DDF4F1; flex-shrink: 0"></span>Zone de référence OMS</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 2px; background: #7CC7BE; flex-shrink: 0"></span>Médiane OMS</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 10px; height: 10px; border-radius: 50%; border: 2.5px solid #0E6E65; flex-shrink: 0; box-sizing: border-box"></span>Mesures de Léa</span>
+    <span style="display: flex; align-items: center; gap: 8px"><span style="width: 18px; height: 0; border-top: 2.5px dashed #6C5CE7; flex-shrink: 0"></span>Tendance possible</span>
+  </div>
+  <div style="background: #ECE9FD; border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5h.01"/></svg>
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #2E2580; font-weight: 600">La tendance prolonge le couloir actuel d'après les mesures saisies. Ce n'est pas un avis médical.</p>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 18px; padding: 4px 14px; display: flex; flex-direction: column">
+    <div style="display: flex; align-items: center; height: 42px; border-bottom: 1px solid #EEF0F6; font-size: 14px"><span style="flex: 1; font-weight: 700">9 déc. 2026</span><span style="width: 72px; color: #5B6178; font-weight: 600">10 mois</span><span style="width: 56px; text-align: right; font-weight: 800">72 cm</span></div>
+    <div style="display: flex; align-items: center; height: 42px; font-size: 14px"><span style="flex: 1; font-weight: 700">14 nov. 2026</span><span style="width: 72px; color: #5B6178; font-weight: 600">9 mois</span><span style="width: 56px; text-align: right; font-weight: 800">70,5 cm</span></div>
+  </div>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+return {};
+}
+}
+</script>
+</body>
+</html>

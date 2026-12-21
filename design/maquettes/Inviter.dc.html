@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Inviter l'autre parent</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6C5CE7}a:hover{color:#5444D6}
+input{font-family:Nunito, sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FB; font-family: Nunito, sans-serif; color: #1E2235; display: flex; flex-direction: column; padding: 20px 20px 20px; gap: 12px; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 12px">
+    <a href="Accueil.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 24px">Inviter l'autre parent</h1>
+  </div>
+  <p style="margin: 0; font-size: 14.5px; line-height: 1.45; color: #5B6178">Trois étapes, à faire ensemble, téléphones côte à côte.</p>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; border: 1.5px solid #E6E8F0">
+    <span style="width: 30px; height: 30px; border-radius: 50%; background: #13877C; display: flex; align-items: center; justify-content: center; flex-shrink: 0"><svg aria-hidden="true" width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="#FFFFFF" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12l5 5 9-10"/></svg></span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-weight: 800; font-size: 15px">Partager le dossier du carnet</span>
+      <label for="email" style="font-size: 13px; font-weight: 700; color: #5B6178">Adresse Google de l'autre parent</label>
+      <input id="email" value="camille.exemple@gmail.com" style="height: 44px; border-radius: 12px; border: 1.5px solid #DCDFEA; background: #F8F9FC; padding: 0 12px; font-size: 15px; font-weight: 700; color: #1E2235; box-sizing: border-box">
+      <span style="font-size: 12.5px; font-weight: 700; color: #0B5A52">Dossier partagé sur Google Drive</span>
+    </div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; border: 2px solid #6C5CE7">
+    <span style="width: 30px; height: 30px; border-radius: 50%; background: #6C5CE7; color: #FFFFFF; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 15px">2</span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 8px">
+      <span style="font-weight: 800; font-size: 15px">Faites scanner ce code</span>
+      <div style="align-self: center; padding: 10px; background: #FFFFFF; border-radius: 16px; border: 1.5px solid #E6E8F0">
+        <div role="img" aria-label="QR code d'invitation" style="width: 147px; height: 147px; display: grid; grid-template-columns: repeat(21, minmax(0, 1fr))">
+          <sc-for list="{{ cells }}" as="cell" hint-placeholder-count="441"><span style="{{ cell.style }}"></span></sc-for>
+        </div>
+      </div>
+      <span style="font-size: 13px; line-height: 1.4; color: #5B6178; font-weight: 600; text-align: center">Il contient la clé du carnet. Valable 10 minutes, une seule fois.</span>
+    </div>
+  </div>
+  <div style="background: #FFFFFF; border-radius: 20px; padding: 14px 16px; display: flex; gap: 12px; border: 1.5px solid #E6E8F0">
+    <span style="width: 30px; height: 30px; border-radius: 50%; background: #E9EBF3; color: #5B6178; display: flex; align-items: center; justify-content: center; flex-shrink: 0; font-weight: 800; font-size: 15px">3</span>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 4px">
+      <span style="font-weight: 800; font-size: 15px; color: #3D4258">Sur son téléphone</span>
+      <span style="font-size: 13px; line-height: 1.45; color: #5B6178; font-weight: 600">Il ouvre l'app, choisit « Rejoindre un carnet », scanne le code puis sélectionne le dossier partagé.</span>
+    </div>
+  </div>
+  <div style="background: #ECE9FD; border-radius: 16px; padding: 12px 14px; display: flex; gap: 10px; align-items: flex-start">
+    <svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#3D2FB8" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" style="flex-shrink: 0; margin-top: 1px"><rect x="5" y="11" width="14" height="10" rx="2"/><path d="M8 11V7a4 4 0 0 1 8 0v4"/></svg>
+    <p style="margin: 0; font-size: 13px; line-height: 1.45; color: #2E2580; font-weight: 600">La clé passe uniquement par ce code, jamais par Google Drive. Drive ne voit que des fichiers chiffrés.</p>
+  </div>
+  <div style="flex: 1"></div>
+  <a href="Accueil.dc.html" style="text-align: center; font-weight: 800; font-size: 15px; color: #6C5CE7; text-decoration: none; padding: 6px">Inviter plutôt la famille, en lecture seule</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+renderVals() {
+const n = 21;
+const inFinder = (x, y, ox, oy) => x >= ox && x < ox + 7 && y >= oy && y < oy + 7;
+const finderOn = (x, y, ox, oy) => {
+const dx = x - ox, dy = y - oy;
+if (dx === 0 || dy === 0 || dx === 6 || dy === 6) return true;
+return dx >= 2 && dx <= 4 && dy >= 2 && dy <= 4;
+};
+const cells = [];
+for (let y = 0; y < n; y++) {
+for (let x = 0; x < n; x++) {
+let on;
+if (inFinder(x, y, 0, 0)) on = finderOn(x, y, 0, 0);
+else if (inFinder(x, y, n - 7, 0)) on = finderOn(x, y, n - 7, 0);
+else if (inFinder(x, y, 0, n - 7)) on = finderOn(x, y, 0, n - 7);
+else if (x === 7 || y === 7 || (x === n - 8 && y < 8) || (y === n - 8 && x < 8)) on = false;
+else on = ((x * 7 + y * 13 + x * y * 3) % 7) < 3;
+cells.push({ style: on ? 'background: #1E2235' : 'background: transparent' });
+}
+}
+return { cells };
+}
+}
+</script>
+</body>
+</html>

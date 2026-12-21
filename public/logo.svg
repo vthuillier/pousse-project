@@ -1,0 +1,5 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 96 96" width="96" height="96" role="img" aria-label="Pousse">
+  <path d="M48 86V50" fill="none" stroke="#13877C" stroke-width="7" stroke-linecap="round"/>
+  <path d="M48 56C48 36 36 24 14 24c0 22 12 32 34 32z" fill="#13877C"/>
+  <path d="M48 46C48 26 60 10 84 10c0 24-12 36-36 36z" fill="#2BB3A3"/>
+</svg>

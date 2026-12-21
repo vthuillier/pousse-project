@@ -1,0 +1,27 @@
+/* Couleurs reprises de design/README.md ; mise en page minimale de prototype. */
+main {
+  max-width: 480px;
+  margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 24px);
+  font-family: system-ui, sans-serif;
+  color: #1e2235;
+}
+h1 { font-size: 22px; margin: 0 0 4px; }
+h2 { font-size: 16px; margin: 0 0 8px; display: flex; gap: 8px; align-items: center; }
+.hint { color: #5b6178; margin: 0 0 16px; }
+section { background: #fff; border: 1px solid #dcdfea; border-radius: 12px; padding: 12px; margin-bottom: 12px; display: flex; flex-direction: column; gap: 8px; }
+.status { font-size: 13px; word-break: break-all; }
+button { min-height: 44px; border: 0; border-radius: 10px; background: #6c5ce7; color: #fff; font-weight: 700; font-size: 15px; padding: 0 14px; }
+button.secondary { background: #ece9fd; color: #3d2fb8; }
+button.small { min-height: 32px; font-size: 13px; }
+button:disabled { opacity: 0.45; }
+.row { display: flex; gap: 8px; align-items: end; }
+.row > * { flex: 1; }
+label { display: flex; flex-direction: column; font-size: 13px; color: #5b6178; gap: 4px; }
+input, select { min-height: 44px; border: 1px solid #dcdfea; border-radius: 10px; padding: 0 10px; font-size: 16px; }
+.qr { width: 100%; max-width: 320px; align-self: center; image-rendering: pixelated; }
+.warn { background: #fff3d1; color: #6b4c00; padding: 8px; border-radius: 8px; font-size: 13px; margin: 0; }
+video { width: 100%; border-radius: 10px; background: #000; }
+.event { background: #ddf4f1; color: #0b5a52; border-radius: 8px; padding: 8px; font-size: 14px; }
+.event small { display: block; word-break: break-all; }
+pre { font-size: 11px; white-space: pre-wrap; word-break: break-all; max-height: 320px; overflow: auto; background: #f5f6fb; padding: 8px; border-radius: 8px; margin: 0; }

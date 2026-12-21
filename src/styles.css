@@ -1,0 +1,452 @@
+/* Système visuel de Pousse : valeurs de design/tokens.json. Polices embarquées (aucun appel réseau). */
+@import '@fontsource/fredoka/600.css';
+@import '@fontsource/nunito/400.css';
+@import '@fontsource/nunito/600.css';
+@import '@fontsource/nunito/700.css';
+@import '@fontsource/nunito/800.css';
+
+:root {
+  --ink: #1e2235;
+  --ink-muted: #5b6178;
+  --bg: #f5f6fb;
+  --surface: #ffffff;
+  --border: #dcdfea;
+  --border-soft: #e6e8f0;
+
+  --action: #6c5ce7;
+  --action-tint: #ece9fd;
+  --action-on-tint: #3d2fb8;
+  --growth: #13877c;
+  --growth-tint: #ddf4f1;
+  --growth-on-tint: #0b5a52;
+  --health: #e2543f;
+  --health-tint: #fde7e3;
+  --health-on-tint: #7a2a1d;
+  --health-text: #c2402d;
+  --reminder: #f5b82e;
+  --reminder-tint: #fff3d1;
+  --reminder-on-tint: #6b4c00;
+  --reminder-icon: #b07d00;
+  --memory: #e84a8a;
+  --memory-tint: #fce4ef;
+  --memory-on-tint: #8e2152;
+  --memory-icon: #c2306f;
+
+  --font-heading: 'Fredoka', system-ui, sans-serif;
+  --font-body: 'Nunito', system-ui, sans-serif;
+  --fs-caption: 12px;
+  --fs-small: 13px;
+  --fs-body: 15px;
+  --fs-input: 17px;
+  --fs-h2: 20px;
+  --fs-h1: 24px;
+  --fs-display: 30px;
+
+  --r-chip: 999px;
+  --r-input: 14px;
+  --r-button: 18px;
+  --r-card: 20px;
+  --r-sheet: 28px;
+
+  --s-xs: 4px;
+  --s-sm: 8px;
+  --s-md: 12px;
+  --s-lg: 16px;
+  --s-xl: 20px;
+  --s-xxl: 24px;
+
+  --touch-min: 44px;
+  --button-h: 56px;
+  --fab: 60px;
+  --nav-h: 84px;
+
+  --safe-top: env(safe-area-inset-top, 0px);
+  --safe-bottom: env(safe-area-inset-bottom, 0px);
+  --shadow-card: 0 1px 2px rgb(30 34 53 / 4%), 0 4px 16px rgb(30 34 53 / 4%);
+  --shadow-fab: 0 8px 24px rgb(108 92 231 / 40%);
+
+  color-scheme: light;
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: var(--bg);
+  color: var(--ink);
+  font-family: var(--font-body);
+  font-size: var(--fs-body);
+  line-height: 1.4;
+  -webkit-font-smoothing: antialiased;
+  -webkit-tap-highlight-color: transparent;
+}
+
+h1,
+h2,
+h3 {
+  font-family: var(--font-heading);
+  font-weight: 600;
+  margin: 0;
+  line-height: 1.2;
+}
+h1 { font-size: var(--fs-h1); }
+h2 { font-size: var(--fs-h2); }
+h3 { font-size: 17px; }
+
+p { margin: 0; }
+
+a { color: var(--action-on-tint); }
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+  color: inherit;
+}
+
+:focus-visible {
+  outline: 3px solid var(--action);
+  outline-offset: 2px;
+}
+
+/* --- Mise en page d'écran ------------------------------------------------- */
+
+.page {
+  max-width: 560px;
+  margin: 0 auto;
+  padding: calc(var(--safe-top) + var(--s-lg)) var(--s-xl) calc(var(--nav-h) + var(--safe-bottom) + var(--s-xxl));
+  display: flex;
+  flex-direction: column;
+  gap: var(--s-lg);
+}
+.page.no-nav { padding-bottom: calc(var(--safe-bottom) + var(--s-xxl)); }
+
+.page-header {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  min-height: 52px;
+}
+.page-header h1 { flex: 1; font-size: 26px; }
+
+.muted { color: var(--ink-muted); }
+.small { font-size: var(--fs-small); }
+.caption { font-size: var(--fs-caption); }
+.label { font-weight: 800; }
+.visually-hidden {
+  position: absolute !important;
+  width: 1px; height: 1px;
+  overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap;
+}
+
+/* --- Cartes ---------------------------------------------------------------- */
+
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border-soft);
+  border-radius: var(--r-card);
+  padding: var(--s-lg);
+  box-shadow: var(--shadow-card);
+}
+.card.tint-growth { background: var(--growth-tint); border-color: transparent; color: var(--growth-on-tint); }
+.card.tint-health { background: var(--health-tint); border-color: transparent; color: var(--health-on-tint); }
+.card.tint-reminder { background: var(--reminder-tint); border-color: transparent; color: var(--reminder-on-tint); }
+.card.tint-memory { background: var(--memory-tint); border-color: transparent; color: var(--memory-on-tint); }
+.card.tint-action { background: var(--action-tint); border-color: transparent; color: var(--action-on-tint); }
+
+/* Ligne de liste : pastille d'icône + textes */
+.row-item {
+  display: flex;
+  align-items: center;
+  gap: var(--s-md);
+  min-height: 64px;
+  padding: var(--s-md) var(--s-lg);
+  background: var(--surface);
+  border-radius: var(--r-card);
+  text-decoration: none;
+  color: inherit;
+}
+.row-item .title { font-weight: 800; }
+.row-item .sub { font-size: var(--fs-small); color: var(--ink-muted); }
+
+.icon-badge {
+  width: 44px;
+  height: 44px;
+  border-radius: 14px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  flex: none;
+}
+.icon-badge.growth { background: var(--growth-tint); color: var(--growth); }
+.icon-badge.health { background: var(--health-tint); color: var(--health-text); }
+.icon-badge.reminder { background: var(--reminder-tint); color: var(--reminder-icon); }
+.icon-badge.memory { background: var(--memory-tint); color: var(--memory-icon); }
+.icon-badge.action { background: var(--action-tint); color: var(--action); }
+
+/* --- Boutons ---------------------------------------------------------------- */
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--s-sm);
+  min-height: var(--button-h);
+  padding: 0 var(--s-xl);
+  border: 0;
+  border-radius: var(--r-button);
+  background: var(--action);
+  color: #fff;
+  font-weight: 800;
+  font-size: 17px;
+  cursor: pointer;
+  text-decoration: none;
+}
+.btn:disabled { opacity: 0.45; cursor: default; }
+.btn.block { width: 100%; }
+.btn.secondary { background: var(--action-tint); color: var(--action-on-tint); }
+.btn.outline { background: var(--surface); color: var(--ink); border: 1.5px solid var(--border); }
+.btn.danger { background: var(--health-tint); color: var(--health-on-tint); }
+.btn.dark { background: var(--ink); color: #fff; }
+.btn.small { min-height: var(--touch-min); font-size: var(--fs-body); padding: 0 var(--s-lg); border-radius: 14px; }
+
+.icon-btn {
+  width: var(--touch-min);
+  height: var(--touch-min);
+  border-radius: 14px;
+  border: 1px solid var(--border-soft);
+  background: var(--surface);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 22px;
+  cursor: pointer;
+  color: var(--ink);
+  flex: none;
+}
+
+/* Puces et choix (« Aujourd'hui », « Moi », « Un médecin ») */
+.chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--s-xs);
+  min-height: var(--touch-min);
+  padding: 0 var(--s-lg);
+  border-radius: var(--r-chip);
+  border: 1.5px solid var(--border);
+  background: var(--surface);
+  font-weight: 700;
+  cursor: pointer;
+}
+.chip[aria-pressed='true'],
+.chip.selected { background: var(--ink); border-color: var(--ink); color: #fff; }
+.chip.growth[aria-pressed='true'] { background: var(--growth-tint); border-color: var(--growth); color: var(--growth-on-tint); }
+.chips { display: flex; flex-wrap: wrap; gap: var(--s-sm); }
+
+/* Onglets segmentés (Taille | Poids | Crâne | IMC) */
+.segmented {
+  display: flex;
+  padding: 4px;
+  gap: 4px;
+  background: var(--border-soft);
+  border-radius: 16px;
+}
+.segmented button {
+  flex: 1;
+  min-height: var(--touch-min);
+  border: 0;
+  border-radius: 12px;
+  background: transparent;
+  font-weight: 700;
+  color: var(--ink-muted);
+  cursor: pointer;
+}
+.segmented button[aria-selected='true'] { background: var(--surface); color: var(--ink); box-shadow: var(--shadow-card); }
+
+/* --- Formulaires ------------------------------------------------------------ */
+
+.field { display: flex; flex-direction: column; gap: 6px; }
+.field > label,
+.field > .field-label { font-weight: 800; }
+.input,
+input.input,
+select.input,
+textarea.input {
+  width: 100%;
+  min-height: 56px;
+  padding: 0 var(--s-lg);
+  border: 1.5px solid var(--border);
+  border-radius: var(--r-input);
+  background: var(--surface);
+  font-size: var(--fs-input);
+}
+textarea.input { padding: var(--s-md) var(--s-lg); min-height: 96px; resize: vertical; }
+.input:focus { border-color: var(--action); outline: none; }
+
+/* Champ numérique avec unité à droite (73 cm) */
+.unit-input { position: relative; }
+.unit-input input { padding-right: 52px; font-size: 26px; font-weight: 700; }
+.unit-input span { position: absolute; right: var(--s-lg); top: 50%; transform: translateY(-50%); color: var(--ink-muted); font-weight: 700; }
+
+/* --- Bandeaux ---------------------------------------------------------------- */
+
+.notice {
+  display: flex;
+  gap: var(--s-md);
+  align-items: flex-start;
+  padding: var(--s-md) var(--s-lg);
+  border-radius: 16px;
+  background: var(--action-tint);
+  color: var(--action-on-tint);
+  font-size: var(--fs-small);
+}
+.notice.warn { background: var(--reminder-tint); color: var(--reminder-on-tint); }
+.notice.danger { background: var(--health-tint); color: var(--health-on-tint); }
+
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  text-align: center;
+  gap: var(--s-md);
+  padding: var(--s-xxl) var(--s-lg);
+  color: var(--ink-muted);
+}
+.empty-state img { width: 180px; height: auto; }
+
+/* Feuille modale venant du bas */
+.sheet-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgb(30 34 53 / 45%);
+  z-index: 50;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+.sheet {
+  width: 100%;
+  max-width: 560px;
+  max-height: calc(100% - var(--safe-top) - 24px);
+  overflow: auto;
+  background: var(--surface);
+  border-radius: var(--r-sheet) var(--r-sheet) 0 0;
+  padding: var(--s-md) var(--s-xl) calc(var(--safe-bottom) + var(--s-xl));
+}
+.sheet-handle { width: 44px; height: 5px; border-radius: 3px; background: var(--border); margin: 0 auto var(--s-md); }
+
+/* --- Mouvement ----------------------------------------------------------------
+   Doux et court : sorties rapides, entrées plus longues avec une courbe qui ralentit.
+   Sens des transitions entre écrans : html[data-vt] posé par src/app/shared/motion.ts. */
+
+:root {
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --ease-spring: cubic-bezier(0.34, 1.4, 0.5, 1);
+  --dur-page: 460ms;
+}
+
+/* Entrée en cascade des blocs d'un écran : <main class="page rise">. */
+.rise > * {
+  animation: rise 640ms var(--ease-out) backwards;
+  animation-delay: calc(var(--rise-base, 60ms) + var(--i, 0) * var(--rise-step, 55ms));
+}
+.rise > :nth-child(2) { --i: 1; }
+.rise > :nth-child(3) { --i: 2; }
+.rise > :nth-child(4) { --i: 3; }
+.rise > :nth-child(5) { --i: 4; }
+.rise > :nth-child(6) { --i: 5; }
+.rise > :nth-child(7) { --i: 6; }
+.rise > :nth-child(8) { --i: 7; }
+.rise > :nth-child(n + 9) { --i: 8; }
+/* Pendant l'écran d'ouverture, la cascade attend son tour. */
+html.booting .rise > * { animation-play-state: paused; }
+/* Les composants sont « inline » par défaut : sans bloc, pas de translation. */
+.rise > :where(app-page-header, app-child-form, app-timeline-row, app-illustration) { display: block; }
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(18px); }
+}
+@keyframes pop {
+  from { opacity: 0; transform: scale(0.6); }
+}
+@keyframes fade-in {
+  from { opacity: 0; }
+}
+
+/* Transitions entre écrans (View Transitions). La barre d'onglets reste en place. */
+::view-transition-group(*) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-out);
+}
+::view-transition-old(root),
+::view-transition-new(root) {
+  animation-duration: var(--dur-page);
+  animation-timing-function: var(--ease-out);
+  mix-blend-mode: normal;
+}
+
+/* Écran suivant : il glisse depuis la droite, l'écran quitté recule doucement. */
+html[data-vt='forward']::view-transition-old(root) { animation-name: vt-recede-left; animation-duration: 320ms; }
+html[data-vt='forward']::view-transition-new(root) { animation-name: vt-from-right; }
+html[data-vt='back']::view-transition-old(root) { animation-name: vt-to-right; animation-duration: 300ms; animation-timing-function: var(--ease-in-out); }
+html[data-vt='back']::view-transition-new(root) { animation-name: vt-from-left; }
+html[data-vt='forward']::view-transition-new(root),
+html[data-vt='back']::view-transition-old(root) { z-index: 1; box-shadow: -12px 0 32px rgb(30 34 53 / 8%); }
+
+/* Onglets : léger glissement latéral et fondu. */
+html[data-vt='tab-next']::view-transition-old(root) { animation-name: vt-tab-out-left; animation-duration: 220ms; }
+html[data-vt='tab-next']::view-transition-new(root) { animation-name: vt-tab-in-right; animation-delay: 60ms; animation-fill-mode: backwards; }
+html[data-vt='tab-prev']::view-transition-old(root) { animation-name: vt-tab-out-right; animation-duration: 220ms; }
+html[data-vt='tab-prev']::view-transition-new(root) { animation-name: vt-tab-in-left; animation-delay: 60ms; animation-fill-mode: backwards; }
+
+/* Ouverture du carnet (après déverrouillage ou création) : l'écran s'éclaire et se pose. */
+html[data-vt='reveal']::view-transition-old(root) { animation: vt-dissolve-up 380ms var(--ease-in-out) both; }
+html[data-vt='reveal']::view-transition-new(root) { animation: vt-settle 620ms var(--ease-out) 80ms backwards; }
+
+/* Changement d'enfant : le carnet quitté descend, le nouveau monte. */
+html[data-vt='child']::view-transition-old(root) { animation: vt-sink 260ms var(--ease-in-out) both; }
+html[data-vt='child']::view-transition-new(root) { animation: vt-lift 560ms var(--ease-out) 90ms backwards; }
+
+/* Pastille de l'enfant qui voyage d'un écran à l'autre. */
+::view-transition-group(child-avatar) { animation-duration: 560ms; animation-timing-function: var(--ease-spring); }
+::view-transition-old(child-avatar),
+::view-transition-new(child-avatar) { height: 100%; object-fit: cover; border-radius: 50%; }
+::view-transition-new(child-avatar):only-child { animation: pop 600ms var(--ease-spring) 180ms backwards; }
+::view-transition-old(child-avatar):only-child { animation: fade-in 200ms reverse both; }
+
+/* Barre d'onglets : immobile entre deux onglets, glisse vers le bas ou le haut sinon. */
+.tabbar { view-transition-name: tabbar; }
+::view-transition-group(tabbar) { z-index: 2; }
+::view-transition-old(tabbar):only-child { animation: vt-bar-out 260ms var(--ease-in-out) both; }
+::view-transition-new(tabbar):only-child { animation: vt-bar-in 420ms var(--ease-out) 120ms backwards; }
+
+@keyframes vt-from-right { from { transform: translateX(32%); opacity: 0; } }
+@keyframes vt-recede-left { to { transform: translateX(-10%) scale(0.98); opacity: 0; } }
+@keyframes vt-to-right { to { transform: translateX(30%); opacity: 0; } }
+@keyframes vt-from-left { from { transform: translateX(-10%) scale(0.98); opacity: 0; } }
+@keyframes vt-tab-out-left { to { transform: translateX(-24px); opacity: 0; } }
+@keyframes vt-tab-in-right { from { transform: translateX(28px); opacity: 0; } }
+@keyframes vt-tab-out-right { to { transform: translateX(24px); opacity: 0; } }
+@keyframes vt-tab-in-left { from { transform: translateX(-28px); opacity: 0; } }
+@keyframes vt-dissolve-up { to { transform: translateY(-16px) scale(1.03); opacity: 0; filter: blur(6px); } }
+@keyframes vt-settle { from { transform: translateY(28px) scale(0.96); opacity: 0; } }
+@keyframes vt-sink { to { transform: translateY(14px); opacity: 0; } }
+@keyframes vt-lift { from { transform: translateY(26px); opacity: 0; } }
+@keyframes vt-bar-out { to { transform: translateY(100%); } }
+@keyframes vt-bar-in { from { transform: translateY(100%); } }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-delay: 0ms !important; transition-duration: 0.01ms !important; }
+  ::view-transition-group(*),
+  ::view-transition-old(*),
+  ::view-transition-new(*) { animation: none !important; }
+}

@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<title>Profil de l'enfant</title>
+<script src="./support.js"></script>
+</head>
+<body>
+<x-dc>
+<helmet>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600&family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+body{margin:0}
+a{color:#6C5CE7}a:hover{color:#5444D6}
+input{font-family:Nunito, sans-serif}
+</style>
+</helmet>
+<div style="width: 390px; height: 844px; box-sizing: border-box; background: #F5F6FB; font-family: Nunito, sans-serif; color: #1E2235; display: flex; flex-direction: column; padding: 20px 24px 28px; gap: 18px; overflow: hidden">
+  <div style="display: flex; align-items: center; gap: 14px; height: 44px">
+    <a href="Main.dc.html" aria-label="Retour" style="width: 44px; height: 44px; border-radius: 14px; background: #FFFFFF; display: flex; align-items: center; justify-content: center"><svg aria-hidden="true" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#1E2235" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></a>
+    <div style="flex: 1; display: flex; flex-direction: column; gap: 6px">
+      <span style="font-size: 13px; font-weight: 700; color: #5B6178">Étape 1 sur 2</span>
+      <div style="display: flex; gap: 6px"><span style="flex: 1; height: 6px; border-radius: 3px; background: #6C5CE7"></span><span style="flex: 1; height: 6px; border-radius: 3px; background: #DCDFEA"></span></div>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <h1 style="margin: 0; font-family: Fredoka, sans-serif; font-weight: 600; font-size: 28px; line-height: 1.15">Qui allons-nous suivre ?</h1>
+    <p style="margin: 0; font-size: 15px; color: #5B6178">Ces informations restent sur votre téléphone.</p>
+  </div>
+  <div style="display: flex; align-items: center; gap: 16px">
+    <button type="button" aria-label="Ajouter une photo" style="width: 80px; height: 80px; border-radius: 50%; border: 2px dashed #B9B2F5; background: #ECE9FD; display: flex; align-items: center; justify-content: center; cursor: pointer"><svg aria-hidden="true" width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="#6C5CE7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg></button>
+    <div style="display: flex; flex-direction: column; gap: 2px">
+      <span style="font-weight: 800; font-size: 15px">Ajouter une photo</span>
+      <span style="font-size: 13px; color: #5B6178">Facultatif, modifiable plus tard</span>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="prenom" style="font-size: 14px; font-weight: 800">Prénom</label>
+    <input id="prenom" value="Léa" style="height: 52px; border-radius: 14px; border: 1.5px solid #DCDFEA; background: #FFFFFF; padding: 0 16px; font-size: 17px; font-weight: 700; color: #1E2235; box-sizing: border-box">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <label for="naissance" style="font-size: 14px; font-weight: 800">Date de naissance</label>
+    <input id="naissance" value="12/02/2026" style="height: 52px; border-radius: 14px; border: 1.5px solid #DCDFEA; background: #FFFFFF; padding: 0 16px; font-size: 17px; font-weight: 700; color: #1E2235; box-sizing: border-box">
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 14px; font-weight: 800">Courbes de croissance</span>
+    <div style="display: flex; gap: 10px">
+      <button type="button" onClick="{{ pickFille }}" style="{{ filleStyle }}">Fille</button>
+      <button type="button" onClick="{{ pickGarcon }}" style="{{ garconStyle }}">Garçon</button>
+    </div>
+  </div>
+  <div style="display: flex; flex-direction: column; gap: 6px">
+    <span style="font-size: 14px; font-weight: 800">Né(e)</span>
+    <div style="display: flex; gap: 10px">
+      <button type="button" onClick="{{ pickTerme }}" style="{{ termeStyle }}">À terme</button>
+      <button type="button" onClick="{{ pickPrema }}" style="{{ premaStyle }}">Prématuré(e)</button>
+    </div>
+    <sc-if value="{{ premature }}" hint-placeholder-val="{{ false }}">
+      <div style="display: flex; align-items: center; gap: 10px; margin-top: 4px">
+        <label for="semaines" style="font-size: 14px; font-weight: 700; color: #5B6178">Terme de naissance</label>
+        <input id="semaines" value="33" style="width: 64px; height: 44px; border-radius: 12px; border: 1.5px solid #DCDFEA; background: #FFFFFF; text-align: center; font-size: 17px; font-weight: 800; color: #1E2235; box-sizing: border-box">
+        <span style="font-size: 14px; font-weight: 700; color: #5B6178">semaines</span>
+      </div>
+      <p style="margin: 0; font-size: 13px; line-height: 1.4; color: #13877C; font-weight: 700">Les courbes utiliseront l'âge corrigé.</p>
+    </sc-if>
+    <sc-if value="{{ aTerme }}" hint-placeholder-val="{{ true }}">
+      <p style="margin: 2px 0 0; font-size: 13px; line-height: 1.4; color: #5B6178">Né avant 37 semaines ? Choisissez Prématuré(e) : les courbes tiendront compte de l'âge corrigé.</p>
+    </sc-if>
+  </div>
+  <div style="flex: 1"></div>
+  <a href="Cle.dc.html" style="display: flex; align-items: center; justify-content: center; height: 56px; flex-shrink: 0; border-radius: 18px; background: #6C5CE7; color: #FFFFFF; font-weight: 800; font-size: 17px; text-decoration: none">Continuer</a>
+</div>
+</x-dc>
+<script type="text/x-dc" data-dc-script data-props='{"$preview":{"width":390,"height":844}}'>
+class Component extends DCLogic {
+constructor(props) {
+super(props);
+this.state = { sexe: 'fille', prema: false };
+}
+renderVals() {
+const base = 'flex: 1; height: 48px; border-radius: 14px; font-family: Nunito, sans-serif; font-size: 16px; font-weight: 800; cursor: pointer; ';
+const on = base + 'background: #DDF4F1; color: #0E6E65; border: 2px solid #13877C;';
+const off = base + 'background: #FFFFFF; color: #5B6178; border: 1.5px solid #DCDFEA;';
+const s = this.state;
+return {
+filleStyle: s.sexe === 'fille' ? on : off,
+garconStyle: s.sexe === 'garcon' ? on : off,
+termeStyle: s.prema ? off : on,
+premaStyle: s.prema ? on : off,
+premature: s.prema,
+aTerme: !s.prema,
+pickFille: () => this.setState({ sexe: 'fille' }),
+pickGarcon: () => this.setState({ sexe: 'garcon' }),
+pickTerme: () => this.setState({ prema: false }),
+pickPrema: () => this.setState({ prema: true })
+};
+}
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,175 @@
+{
+  "meta": {
+    "id": "examens-obligatoires",
+    "version": "fiche vérifiée le 2026-07-29",
+    "publishedAt": "2026-07-29",
+    "transcribedAt": "2026-12-21",
+    "reviewedBy": null,
+    "status": "transcrit-non-relu",
+    "source": {
+      "title": "Visites médicales de l’enfant : examens obligatoires (jusqu’à 6 ans ; à 6 ans et plus)",
+      "publisher": "Service-Public.fr (DILA, Premier ministre), citant les articles R2132-1 à R2132-3 du Code de la santé publique",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F35490"
+    },
+    "notes": "Transcrit depuis les deux onglets de la fiche service-public F35490, « Vérifié le 29 juillet 2026 », téléchargés le 2026-12-21 :\n  - https://www.service-public.gouv.fr/particuliers/vosdroits/F35490/0?idFicheParent=F967 (jusqu’à 6 ans), sha256 060a56389b79ad5a9833459db37ceb2bf28db4ef63dbda4640b4fc9415cf238f\n  - https://www.service-public.gouv.fr/particuliers/vosdroits/F35490/1?idFicheParent=F967 (6 ans et plus), sha256 f2630cc4f9fa2de7a523de38aec2ad4c60efc24bbf686627f7d137fdcb996fbe\nLégifrance (texte réglementaire) refuse le téléchargement automatisé (HTTP 403) : le texte de l’arrêté en vigueur n’a PAS été lu directement. Textes cités par la fiche : CSP R2132-1 à R2132-3 ; arrêté du 26 février 2019 (calendrier) ; arrêtés du 14 novembre 2024 (certificats de santé aux 8 jours, 9e et 24e mois ; carnet de santé). À vérifier sur Légifrance à la relecture.\nÂges donnés par la source : dans les 8 jours ; 2e semaine ; « entre 1 et 5 mois : 5 examens » ; 8 mois ; 11 mois ; 12 mois ; 16-18 mois ; 23-24 mois ; 2, 3, 4, 5 ans (1 par an) ; 6 ans ; 8-9 ans ; 11-13 ans ; 15-16 ans = 20 examens.\nCONFIRMÉ le 2026-12-21 par la page officielle Assurance Maladie « 20 examens de suivi médical de l’enfant et de l’adolescent » (ameli.fr, 11 août 2025, https://www.ameli.fr/assure/sante/themes/suivi-medical-de-l-enfant-et-de-l-adolescent/enfant-et-adolescent-20-examens-de-suivi-medical, sha256 fbf3c8059608d2f2f4ef605378a378c7243919978faa9b128a61343c4bbe0bc1) : rendez-vous « dans les 8 jours, 2e semaine, à 1 mois, 2 mois, 3 mois, 4 mois, 5 mois, 8 mois, 11 mois, 12 mois, entre le 16e et le 18e mois, entre le 23e et le 24e mois, à 2, 3, 4 et 5 ans », puis 6 ans, 8-9 ans, 11-13 ans, 15-16 ans. Cela lève le doute sur les mois des 5 examens (1 à 5 mois ; l’affiche Cnam de 2019 https://afpa.org/content/uploads/2024/04/calendrier_des_examens_de_suivi_de_lenfant_1_page.pdf, sha256 4b88cddaa01d3b05334668a8d0eb445a6c4c96307b35d7854f242e33c9f9f55f, concordait déjà). Les deux examens « 23-24 mois » et « 2 ans » existent bien tous deux ; il n’y a pas d’examen du 13e mois. L’examen « à 8 mois » est dit « du 9e mois » dans l’intitulé de l’arrêté (certificat) ; les sources lues disent « 8 mois ».\nCertificats de santé : 3, à l’issue de l’examen des 8 jours (1er), de l’examen de 8 mois (2e, « 9e mois » dans l’intitulé de l’arrêté) et de l’examen de 23-24 mois (3e). Les autres examens : certificate = false.\nageDays est l’âge cible en jours (mois = 30,4375 j, an = 365,25 j) ; pour une fenêtre, c’est le début de la fenêtre (voir `window`). Pour l’examen des 8 jours, 0 = dès la naissance.\nNon repris : le rendez-vous de dépistage cardio-neuro-vasculaire de l’année suivant les 6 ans, ajouté « en complément de ces 20 examens depuis le 29 juillet 2026 » selon la fiche ; la visite à l’école maternelle (3-4 ans).\nNon relu par un professionnel de santé."
+  },
+  "exams": [
+    {
+      "id": "e01-naissance",
+      "label": "Examen du nouveau-né",
+      "ageLabel": "Dans les 8 jours suivant la naissance",
+      "ageDays": 0,
+      "window": "dans les 8 jours suivant la naissance",
+      "certificate": true
+    },
+    {
+      "id": "e02-sem2",
+      "label": "Examen de la 2e semaine",
+      "ageLabel": "Au cours de la 2e semaine",
+      "ageDays": 14,
+      "window": "au cours de la 2e semaine",
+      "certificate": false
+    },
+    {
+      "id": "e03-m1",
+      "label": "Examen du 1er mois",
+      "ageLabel": "1 mois",
+      "ageDays": 30,
+      "window": "entre 1 et 5 mois (5 examens)",
+      "certificate": false
+    },
+    {
+      "id": "e04-m2",
+      "label": "Examen du 2e mois",
+      "ageLabel": "2 mois",
+      "ageDays": 61,
+      "window": "entre 1 et 5 mois (5 examens)",
+      "certificate": false
+    },
+    {
+      "id": "e05-m3",
+      "label": "Examen du 3e mois",
+      "ageLabel": "3 mois",
+      "ageDays": 91,
+      "window": "entre 1 et 5 mois (5 examens)",
+      "certificate": false
+    },
+    {
+      "id": "e06-m4",
+      "label": "Examen du 4e mois",
+      "ageLabel": "4 mois",
+      "ageDays": 122,
+      "window": "entre 1 et 5 mois (5 examens)",
+      "certificate": false
+    },
+    {
+      "id": "e07-m5",
+      "label": "Examen du 5e mois",
+      "ageLabel": "5 mois",
+      "ageDays": 152,
+      "window": "entre 1 et 5 mois (5 examens)",
+      "certificate": false
+    },
+    {
+      "id": "e08-m8",
+      "label": "Examen du 9e mois",
+      "ageLabel": "8 mois",
+      "ageDays": 244,
+      "window": "à 8 mois (« au cours du 9e mois » dans l’arrêté du 14 novembre 2024)",
+      "certificate": true
+    },
+    {
+      "id": "e09-m11",
+      "label": "Examen du 11e mois",
+      "ageLabel": "11 mois",
+      "ageDays": 335,
+      "certificate": false
+    },
+    {
+      "id": "e10-m12",
+      "label": "Examen du 12e mois",
+      "ageLabel": "12 mois",
+      "ageDays": 365,
+      "certificate": false
+    },
+    {
+      "id": "e11-m16-18",
+      "label": "Examen du 16e au 18e mois",
+      "ageLabel": "Entre 16 et 18 mois",
+      "ageDays": 487,
+      "window": "entre 16 et 18 mois",
+      "certificate": false
+    },
+    {
+      "id": "e12-m23-24",
+      "label": "Examen du 24e mois",
+      "ageLabel": "Entre 23 et 24 mois",
+      "ageDays": 700,
+      "window": "entre 23 et 24 mois",
+      "certificate": true
+    },
+    {
+      "id": "e13-a2",
+      "label": "Examen de 2 ans",
+      "ageLabel": "2 ans",
+      "ageDays": 731,
+      "window": "entre 2 et 5 ans : 1 examen par an",
+      "certificate": false
+    },
+    {
+      "id": "e14-a3",
+      "label": "Examen de 3 ans",
+      "ageLabel": "3 ans",
+      "ageDays": 1096,
+      "window": "entre 2 et 5 ans : 1 examen par an",
+      "certificate": false
+    },
+    {
+      "id": "e15-a4",
+      "label": "Examen de 4 ans",
+      "ageLabel": "4 ans",
+      "ageDays": 1461,
+      "window": "entre 2 et 5 ans : 1 examen par an",
+      "certificate": false
+    },
+    {
+      "id": "e16-a5",
+      "label": "Examen de 5 ans",
+      "ageLabel": "5 ans",
+      "ageDays": 1826,
+      "window": "entre 2 et 5 ans : 1 examen par an",
+      "certificate": false
+    },
+    {
+      "id": "e17-a6",
+      "label": "Examen de 6 ans",
+      "ageLabel": "6 ans",
+      "ageDays": 2192,
+      "certificate": false
+    },
+    {
+      "id": "e18-a8-9",
+      "label": "Examen de 8-9 ans",
+      "ageLabel": "Entre 8 et 9 ans inclus",
+      "ageDays": 2922,
+      "window": "entre 8 et 9 ans inclus",
+      "certificate": false
+    },
+    {
+      "id": "e19-a11-13",
+      "label": "Examen de 11-13 ans",
+      "ageLabel": "Entre 11 et 13 ans inclus",
+      "ageDays": 4018,
+      "window": "entre 11 et 13 ans inclus",
+      "certificate": false
+    },
+    {
+      "id": "e20-a15-16",
+      "label": "Examen de 15-16 ans",
+      "ageLabel": "Entre 15 et 16 ans inclus",
+      "ageDays": 5479,
+      "window": "entre 15 et 16 ans inclus",
+      "certificate": false
+    }
+  ]
+}
