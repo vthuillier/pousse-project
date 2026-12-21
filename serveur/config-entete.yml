@@ -1,0 +1,39 @@
+# Généré par le serveur Pousse (service d'administration, install.sh, famille.sh) : ne pas modifier à la main.
+address: 0.0.0.0
+port: 6065
+prefix: /
+behind_proxy: true
+directory: /data
+# Par défaut, aucun droit : chaque famille n'a accès qu'à son propre dossier.
+permissions: none
+listing:
+  enabled: false
+log:
+  format: console
+  colors: false
+  outputs:
+    - stderr
+# L'app Pousse (Android : https://localhost, iOS : capacitor://localhost) parle au serveur depuis sa WebView.
+cors:
+  enabled: true
+  credentials: false
+  allowed_origins:
+    - https://localhost
+    - capacitor://localhost
+  allowed_headers:
+    - Authorization
+    - Content-Type
+    - Depth
+    - Destination
+    - Overwrite
+  allowed_methods:
+    - GET
+    - HEAD
+    - PUT
+    - DELETE
+    - MKCOL
+    - PROPFIND
+    - OPTIONS
+  exposed_headers:
+    - ETag
+users:

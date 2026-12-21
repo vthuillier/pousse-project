@@ -74,14 +74,20 @@ else
   chmod 600 .env
 fi
 
-[[ -f config.yml ]] || ecrire_config
+# Utilisateur du conteneur : celui qui lance le script (même sous sudo).
+sed -i.bak '/^POUSSE_UID=/d;/^POUSSE_GID=/d' .env && rm -f .env.bak
+printf 'POUSSE_UID=%s\nPOUSSE_GID=%s\n' "$(uid_service)" "$(gid_service)" >>.env
+[[ -f "$CONFIG_YML" ]] || ecrire_config
+appartenance
 
 dire "Démarrage des services…"
-docker compose pull --quiet
-docker compose up -d --remove-orphans
+docker compose pull --quiet --ignore-buildable 2>/dev/null || true
+docker compose up -d --build --remove-orphans
 
 if [[ "$MODE" == "tailscale" ]]; then
   tailscale serve --bg --https=443 http://127.0.0.1:6065 >/dev/null
+  # Non testé sur un vrai tailnet : le chemin d'administration est conservé dans l'adresse cible.
+  tailscale serve --bg --https=443 --set-path /__admin__ http://127.0.0.1:6066/__admin__ >/dev/null || avertir "Chemin d'administration non configuré sur Tailscale (création de comptes depuis l'app indisponible)."
 fi
 
 ADRESSE="$(adresse_publique)"
@@ -102,9 +108,18 @@ if [[ -n "$FAMILLE" ]]; then
   creer_famille "$FAMILLE"
   docker compose restart webdav >/dev/null
   attendre_serveur "$ADRESSE" || echouer "Le serveur ne redémarre pas : docker compose logs webdav"
+  # Ce premier compte est l'administrateur du serveur (invitations, autres familles depuis l'app).
+  docker compose exec -T webdav node /app/admin.mjs promouvoir "$FAMILLE" >/dev/null
 fi
 
 echo
 dire "Installation terminée."
+if [[ -z "$FAMILLE" ]] && [[ -s "$ETAT/code-installation.txt" ]] && grep -q "^Code" "$ETAT/code-installation.txt"; then
+  echo
+  dire "Compte administrateur : à créer depuis l'app."
+  echo "Ouvrir $ADRESSE/app/ (ou l'app mobile), choisir « Mon serveur », puis saisir ce code d'installation (usage unique) :"
+  cat "$ETAT/code-installation.txt"
+  echo "Tant que ce code n'est pas utilisé, il est aussi dans $ETAT/code-installation.txt (lisible seulement par vous)."
+fi
 echo "Autres familles : sudo ./famille.sh ajouter <nom>    Sauvegarde : sudo ./sauvegarde.sh"
 echo "Sécuriser la machine : docs/auto-hebergement.md, partie « Sécuriser le serveur »."

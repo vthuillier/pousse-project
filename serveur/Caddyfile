@@ -29,6 +29,10 @@
 	handle @web {
 		reverse_proxy web:80
 	}
+	@admin path /__admin__ /__admin__/*
+	handle @admin {
+		reverse_proxy webdav:6066
+	}
 	handle {
 		reverse_proxy webdav:6065
 	}

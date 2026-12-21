@@ -5,11 +5,15 @@ name: pousse
 
 services:
   webdav:
-    image: ghcr.io/hacdias/webdav:v6.0.0
+    # WebDAV + service d'administration (comptes, invitations) : voir admin/.
+    build: ./admin
+    image: pousse-serveur:local
     restart: unless-stopped
-    user: "1000:1000"
+    user: "${POUSSE_UID:-1000}:${POUSSE_GID:-1000}"
     volumes:
-      - ./config.yml:/etc/webdav/config.yml:ro
+      # etat/ (écrit aussi par le service d'administration quand un compte est créé depuis l'app) : familles.conf, config.yml, admin.json (empreintes bcrypt et codes hachés, jamais de mot de passe en clair).
+      - ./etat:/etat
+      - ./config-entete.yml:/etc/pousse/config-entete.yml:ro
       - ./donnees:/data
       # Envois en cours : sur le disque des données, pas en mémoire.
       - ./tmp:/tmp

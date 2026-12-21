@@ -61,12 +61,20 @@ sudo ./install.sh --tailscale --famille martin
 Le script :
 
 1. vérifie Docker, et que le domaine pointe bien vers la machine ;
-2. écrit la configuration (`.env`, `config.yml`, lisibles par root seulement) ;
-3. démarre deux services : **Caddy** (HTTPS) et **un serveur WebDAV** ([hacdias/webdav](https://github.com/hacdias/webdav)) qui n'est pas exposé directement ;
+2. écrit la configuration (`.env` et dossier `etat/` : empreintes de mots de passe, jamais les mots de passe) ;
+3. démarre deux services : **Caddy** (HTTPS) et **le serveur Pousse** : un serveur WebDAV ([hacdias/webdav](https://github.com/hacdias/webdav)) plus un petit service d'administration (`serveur/admin/`, Node sans dépendance) dans le même conteneur, non exposé directement ;
 4. attend que l'adresse réponde en HTTPS ;
-5. crée le compte de la famille avec un mot de passe aléatoire de 32 caractères et l'affiche **une seule fois**.
+5. **sans `--famille`** : affiche un **code d'installation à usage unique** ; vous créerez le compte administrateur depuis l'app (voir ci-dessous). **Avec `--famille martin`** : crée ce compte avec un mot de passe aléatoire de 32 caractères, l'affiche **une seule fois**, et le déclare administrateur.
 
 ### 4. Connecter l'app
+
+**Depuis l'app, sans ligne de commande (recommandé).** Lancez `sudo ./install.sh --domaine … --email …` sans `--famille`. À la fin, le script affiche le code d'installation. Ouvrez `https://votre-domaine/app/` (ou l'app mobile) : à « Où garder le carnet ? », **Mon serveur Pousse** détecte que le serveur est neuf et demande ce code et un nom de compte. Vous devenez **administrateur** ; le mot de passe est généré par le serveur et gardé dans l'app, rien à retenir. Le code ne sert qu'une fois ; avant son utilisation il est aussi dans `etat/code-installation.txt` (lisible seulement par vous).
+
+**Inviter une autre famille** : Réglages › **Mon serveur** (visible seulement pour l'administrateur) › « Créer une invitation ». Elle donne un code à usage unique, valable 7 jours, et un lien direct vers la page de création de compte. Il n'y a **pas d'inscription ouverte** : sans invitation ni code d'installation, personne ne peut créer de compte, et chaque famille n'accède qu'à son dossier chiffré. Depuis cet écran l'administrateur voit les familles et la place qu'elles occupent, génère un nouveau mot de passe ou retire un compte (les fichiers chiffrés restent sur le disque).
+
+**Un serveur déjà installé avant cette fonction** : `sudo ./install.sh` le met à jour (les comptes passent dans `etat/`). Déclarez ensuite l'administrateur : `sudo ./famille.sh promouvoir martin`.
+
+**Avec les identifiants affichés (`--famille`, ou `famille.sh ajouter`).**
 
 Sur le téléphone du premier parent : **Réglages › Synchronisation › Utiliser le serveur de la famille**, puis saisir l'adresse, l'identifiant et le mot de passe affichés. Pour l'autre parent : **Afficher le QR code** et le scanner depuis son téléphone (Réglages › Rejoindre un carnet partagé). Le QR code contient l'adresse, l'identifiant, le mot de passe et la clé du carnet : il ne se montre qu'en face à face.
 
@@ -102,7 +110,8 @@ Ce que la version web fait et ne fait pas :
 
 | Commande (dans `/opt/pousse/serveur`) | Effet |
 | --- | --- |
-| `sudo ./famille.sh ajouter dupont` | Compte pour une autre famille. Chaque famille n'accède qu'à son propre dossier. |
+| `sudo ./famille.sh ajouter dupont` | Compte pour une autre famille, en ligne de commande (sinon : invitation depuis l'app). Chaque famille n'accède qu'à son propre dossier. |
+| `sudo ./famille.sh promouvoir martin` | Rend ce compte administrateur du serveur (invitations depuis l'app). |
 | `sudo ./famille.sh lister` | Comptes et place occupée. |
 | `sudo ./famille.sh mot-de-passe martin` | Nouveau mot de passe. |
 | `sudo ./famille.sh retirer martin` | Coupe l'accès. Les fichiers restent sur le disque (et sur les téléphones) ; les effacer est une décision séparée. |

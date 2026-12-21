@@ -3,7 +3,13 @@
 
 IMAGE_WEBDAV="ghcr.io/hacdias/webdav:v6.0.0"
 ICI="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
-FAMILLES="$ICI/familles.conf"
+ETAT="$ICI/etat"
+FAMILLES="$ETAT/familles.conf"
+CONFIG_YML="$ETAT/config.yml"
+# Anciennes installations : familles.conf et config.yml étaient à la racine du dossier.
+if [[ -d "$ICI" && ! -f "$FAMILLES" && -f "$ICI/familles.conf" ]]; then
+  mkdir -p "$ETAT" && mv "$ICI/familles.conf" "$FAMILLES" && { [[ -f "$ICI/config.yml" ]] && mv "$ICI/config.yml" "$CONFIG_YML"; } || true
+fi
 
 dire() { printf '\033[1m%s\033[0m\n' "$*"; }
 avertir() { printf '\033[33mAttention : %s\033[0m\n' "$*" >&2; }
@@ -32,49 +38,10 @@ hacher() {
 # Réécrit config.yml à partir de familles.conf (une ligne « nom:hash » par famille).
 ecrire_config() {
   local tmp
-  tmp="$(mktemp "$ICI/.config.XXXXXX")"
+  mkdir -p "$ETAT"
+  tmp="$(mktemp "$ETAT/.config.XXXXXX")"
   {
-    cat <<'YAML'
-# Généré par install.sh et famille.sh : ne pas modifier à la main (modifier familles.conf via ./famille.sh).
-address: 0.0.0.0
-port: 6065
-prefix: /
-behind_proxy: true
-directory: /data
-# Par défaut, aucun droit : chaque famille n'a accès qu'à son propre dossier.
-permissions: none
-listing:
-  enabled: false
-log:
-  format: console
-  colors: false
-  outputs:
-    - stderr
-# L'app Pousse (Android : https://localhost, iOS : capacitor://localhost) parle au serveur depuis sa WebView.
-cors:
-  enabled: true
-  credentials: false
-  allowed_origins:
-    - https://localhost
-    - capacitor://localhost
-  allowed_headers:
-    - Authorization
-    - Content-Type
-    - Depth
-    - Destination
-    - Overwrite
-  allowed_methods:
-    - GET
-    - HEAD
-    - PUT
-    - DELETE
-    - MKCOL
-    - PROPFIND
-    - OPTIONS
-  exposed_headers:
-    - ETag
-users:
-YAML
+    cat "$ICI/config-entete.yml"
     local n=0 nom hash
     if [[ -f "$FAMILLES" ]]; then
       while IFS=: read -r nom hash; do
@@ -90,9 +57,20 @@ YAML
     fi
   } >"$tmp"
   chmod 600 "$tmp"
-  mv "$tmp" "$ICI/config.yml"
-  # Le conteneur tourne sous l'utilisateur 1000 : il doit pouvoir lire la configuration et écrire les données.
-  chown 1000:1000 "$ICI/config.yml" "$ICI/donnees" "$ICI/tmp" 2>/dev/null || chmod 644 "$ICI/config.yml"
+  mv "$tmp" "$CONFIG_YML"
+  # Le conteneur tourne sous l'utilisateur POUSSE_UID : il doit lire et écrire l'état et les données.
+  appartenance
+
+}
+
+# Utilisateur sous lequel tourne le conteneur : celui qui a lancé le script (même sous sudo), sinon 1000.
+uid_service() { printf '%s' "${SUDO_UID:-$(id -u)}"; }
+gid_service() { printf '%s' "${SUDO_GID:-$(id -g)}"; }
+appartenance() {
+  local u g
+  u="$(uid_service)"; g="$(gid_service)"
+  mkdir -p "$ICI/donnees" "$ICI/tmp" "$ETAT"
+  chown -R "$u:$g" "$ETAT" "$ICI/donnees" "$ICI/tmp" 2>/dev/null || chmod -R go+rwX "$ETAT" "$ICI/donnees" "$ICI/tmp"
 }
 
 adresse_publique() {
@@ -114,7 +92,6 @@ creer_famille() {
   touch "$FAMILLES" && chmod 600 "$FAMILLES"
   printf '%s:%s\n' "$nom" "$hash" >>"$FAMILLES"
   mkdir -p "$ICI/donnees/$nom"
-  chown 1000:1000 "$ICI/donnees/$nom" 2>/dev/null || true
   ecrire_config
   local fichier="$ICI/identifiants-$nom.txt"
   (umask 077 && printf 'Adresse du serveur : %s\nIdentifiant : %s\nMot de passe : %s\n' "$(adresse_publique)" "$nom" "$mdp" >"$fichier")

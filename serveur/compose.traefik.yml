@@ -19,6 +19,15 @@ services:
       # Photos et documents chiffrés : 64 Mo au plus par fichier.
       traefik.http.middlewares.pousse-taille.buffering.maxRequestBodyBytes: "67108864"
       traefik.http.services.pousse.loadbalancer.server.port: "6065"
+      # Service d'administration (premier compte, invitations) : même conteneur, autre port.
+      traefik.http.routers.pousse-admin.rule: Host(`${POUSSE_DOMAINE}`) && PathPrefix(`/__admin__`)
+      traefik.http.routers.pousse-admin.priority: "95"
+      traefik.http.routers.pousse-admin.entrypoints: ${TRAEFIK_ENTREE:-https}
+      traefik.http.routers.pousse-admin.tls: "true"
+      traefik.http.routers.pousse-admin.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
+      traefik.http.routers.pousse-admin.middlewares: pousse-entetes
+      traefik.http.routers.pousse-admin.service: pousse-admin
+      traefik.http.services.pousse-admin.loadbalancer.server.port: "6066"
   caddy:
     profiles: [desactive]
 

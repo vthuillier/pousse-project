@@ -19,6 +19,8 @@ import { decodeInvitation, encodeInvitation, folderName, ProviderId } from './sy
 export const NEARLY_FULL = 0.9;
 /** Délai entre une saisie et l'envoi (regroupe les saisies rapprochées). */
 const DEBOUNCE_MS = 4000;
+/** Navigateur : pas de copie locale durable à protéger, la saisie part presque tout de suite sur le serveur. */
+const WEB_DEBOUNCE_MS = 800;
 /** Un jeton Google vaut une heure ; on le redemande un peu avant. */
 const TOKEN_TTL_MS = 45 * 60 * 1000;
 
@@ -74,6 +76,8 @@ export class SyncService {
   readonly available = Capacitor.getPlatform() === 'android';
   private readonly states = signal<Record<string, ChildSync>>({});
   readonly all = this.states.asReadonly();
+  /** Compte du serveur de la famille utilisé par un des carnets (pour l'administration du serveur), sinon null. */
+  readonly serverAccount = computed(() => Object.values(this.states()).find((s) => s.config.server)?.config.server ?? null);
   /** État de l'enfant affiché ; null si son carnet n'est pas synchronisé. */
   readonly current = computed(() => {
     const c = this.carnet.currentChild();
@@ -94,7 +98,7 @@ export class SyncService {
     effect(() => {
       this.carnet.localChanges();
       if (first) return void (first = false);
-      this.schedule(DEBOUNCE_MS);
+      this.schedule(Capacitor.isNativePlatform() ? DEBOUNCE_MS : WEB_DEBOUNCE_MS);
     });
     if (typeof window !== 'undefined') window.addEventListener('online', () => this.schedule(0));
     if (Capacitor.isNativePlatform()) void App.addListener('resume', () => this.schedule(500));

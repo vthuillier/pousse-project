@@ -1,8 +1,8 @@
 // Réglages : enfants, sécurité, export, fiche d'urgence, données de référence, licence, effacement.
 import type { ChildProfile } from '../../core/model';
-import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { Bell, BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, ShieldAlert, Siren, Trash2 } from 'lucide';
+import { Bell, BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, Server, ShieldAlert, Siren, Trash2 } from 'lucide';
 import type { IconNode } from 'lucide';
 import { CarnetService, VaultService } from '../../core/services';
 import { ExportService, PdfService, ReferentielsService } from '../../features/contracts';
@@ -14,6 +14,8 @@ import { childSubtitle, formatDateFr } from '../../shared/format';
 import { IconComponent } from '../../shared/icon';
 import { PageHeaderComponent } from '../../shared/page-header';
 import { ToastService } from '../../shared/toast';
+import { AdminClient } from '../../sync/admin';
+import { SyncService } from '../../sync/sync.service';
 
 const TEXTES = {
   titre: 'Réglages',
@@ -56,6 +58,8 @@ const TEXTES = {
   rappelsTitre: 'Notifications de rappel',
   rappelsAide: 'Rendez-vous, vaccins, examens, grossesse : quand et quoi.',
   synchro: 'Synchroniser et inviter l’autre parent',
+  admin: 'Mon serveur',
+  adminAide: 'Inviter une famille, gérer les comptes',
   synchroAide: 'Avec votre Google Drive, chiffré de bout en bout.',
   rejoindre: 'Rejoindre un carnet partagé',
   rejoindreAide: 'Scanner le QR code affiché sur le téléphone de l’autre parent.',
@@ -104,6 +108,13 @@ const TEXTES = {
             <span class="grow"><span class="title">{{ T.synchro }}</span><span class="sub">{{ T.synchroAide }}</span></span>
             <app-icon [icon]="ChevronRight" />
           </a>
+          @if (isAdmin()) {
+            <a class="row-item" routerLink="/administration">
+              <span class="icon-badge health"><app-icon [icon]="Server" /></span>
+              <span class="grow"><span class="title">{{ T.admin }}</span><span class="sub">{{ T.adminAide }}</span></span>
+              <app-icon [icon]="ChevronRight" />
+            </a>
+          }
           <a class="row-item" routerLink="/rejoindre">
             <span class="icon-badge action"><app-icon [icon]="QrCode" /></span>
             <span class="grow"><span class="title">{{ T.rejoindre }}</span><span class="sub">{{ T.rejoindreAide }}</span></span>
@@ -222,6 +233,7 @@ export class ReglagesPage {
   protected readonly Siren = Siren;
   protected readonly Database = Database;
   protected readonly Cloud: IconNode = Cloud;
+  protected readonly Server: IconNode = Server;
   protected readonly QrCode: IconNode = QrCode;
   protected readonly BookOpen = BookOpen;
   protected readonly Trash2 = Trash2;
@@ -231,6 +243,20 @@ export class ReglagesPage {
   private readonly vault = inject(VaultService);
   private readonly router = inject(Router);
   private readonly toast = inject(ToastService);
+  private readonly sync = inject(SyncService);
+  /** Ce compte est l'administrateur du serveur auquel le carnet est relié (le lien « Mon serveur » n'apparaît que pour lui). */
+  protected readonly isAdmin = signal(false);
+  private adminChecked = false;
+
+  constructor() {
+    effect(() => {
+      const account = this.sync.serverAccount();
+      if (!account || this.adminChecked) return;
+      this.adminChecked = true;
+      // Serveur plus ancien (sans service d'administration) ou injoignable : simplement pas de lien.
+      new AdminClient(account.url, account).me().then((m) => this.isAdmin.set(m.admin), () => undefined);
+    });
+  }
   protected readonly exporter = inject(ExportService, { optional: true });
   protected readonly pdf = inject(PdfService, { optional: true });
   private readonly refs = inject(ReferentielsService, { optional: true });

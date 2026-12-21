@@ -5,5 +5,6 @@ services:
   webdav:
     ports:
       - "127.0.0.1:6065:6065"
+      - "127.0.0.1:6066:6066"
   caddy:
     profiles: [desactive]

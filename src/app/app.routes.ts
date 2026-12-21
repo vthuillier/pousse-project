@@ -56,6 +56,7 @@ export const routes: Routes = [
   { path: 'synchro', canActivate: [unlocked], loadComponent: () => import('./pages/synchro/synchro.page').then((m) => m.SynchroPage) },
   // Accessible sans enfant : le second parent rejoint un carnet au lieu d'en créer un.
   { path: 'rejoindre', canActivate: [vaultGuard('unlocked')], loadComponent: () => import('./pages/rejoindre/rejoindre.page').then((m) => m.RejoindrePage) },
+  { path: 'administration', canActivate: [unlocked], loadComponent: () => import('./pages/administration/administration.page').then((m) => m.AdministrationPage) },
   { path: 'rappels', canActivate: [unlocked], loadComponent: () => import('./pages/rappels/rappels.page').then((m) => m.RappelsPage) },
   { path: 'choisir', canActivate: [unlocked], loadComponent: () => import('./pages/choisir/choisir.page').then((m) => m.ChoisirPage) },
   { path: 'grossesse', canActivate: [unlocked], loadComponent: () => import('./pages/grossesse/grossesse.page').then((m) => m.GrossessePage) },

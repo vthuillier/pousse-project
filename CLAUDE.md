@@ -73,6 +73,7 @@ Carnet-<id>/
 - Clé de récupération affichée à la création, à imprimer.
 - Partage de la clé par QR code ou lien à usage unique, jamais par le stockage en clair.
 - Exception décidée par Valentin (21 déc. 2026) : avec le serveur auto-hébergé, la clé du carnet peut être déposée sur le serveur **verrouillée par un mot de passe de récupération** (Argon2id sur l'appareil, XChaCha20-Poly1305, fichier `recovery.enc`, 14 caractères au moins). Le mot de passe ne quitte jamais l'appareil ; le serveur ne garde qu'une enveloppe chiffrée. Jamais pour Google Drive.
+- Comptes du serveur auto-hébergé : pas d'inscription ouverte. Le premier administrateur se crée avec un code d'installation à usage unique ; les autres familles arrivent par invitation à usage unique créée par l'administrateur (service `serveur/admin/`). Le serveur ne voit que des noms de compte et la place occupée.
 
 ## Règles produit à respecter dans le code
 

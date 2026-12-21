@@ -4,6 +4,7 @@
 #   sudo ./famille.sh ajouter martin          crée le compte et affiche ses identifiants
 #   sudo ./famille.sh lister                  comptes et place occupée
 #   sudo ./famille.sh mot-de-passe martin     nouveau mot de passe (à ressaisir dans l'app)
+#   sudo ./famille.sh promouvoir martin       rend cette famille administratrice (invitations depuis l'app)
 #   sudo ./famille.sh retirer martin          coupe l'accès ; les fichiers chiffrés restent sur le disque
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -40,6 +41,10 @@ case "${1:-}" in
     redemarrer
     echo "Sur chaque téléphone : Réglages › Synchronisation › Se reconnecter, avec le nouveau mot de passe."
     ;;
+  promouvoir)
+    nom="${2:?nom de la famille}"
+    docker compose exec -T webdav node /app/admin.mjs promouvoir "$nom"
+    ;;
   retirer)
     nom="${2:?nom de la famille}"
     grep -q "^$nom:" "$FAMILLES" 2>/dev/null || echouer "Famille inconnue : $nom"
@@ -53,7 +58,7 @@ case "${1:-}" in
     echo "Pour les effacer définitivement, après accord de la famille : sudo rm -r donnees/$nom"
     ;;
   *)
-    sed -n '2,8p' "$0"
+    sed -n '2,9p' "$0"
     exit 1
     ;;
 esac
