@@ -51,8 +51,10 @@ export const routes: Routes = [
   { path: 'entree/:id', canActivate: [unlocked], loadComponent: () => import('./pages/entree/entree.page').then((m) => m.EntreePage) },
   { path: 'enfant', canActivate: [unlocked], loadComponent: () => import('./pages/enfant/enfant.page').then((m) => m.EnfantPage) },
   { path: 'reglages', canActivate: [unlocked], loadComponent: () => import('./pages/reglages/reglages.page').then((m) => m.ReglagesPage) },
+  { path: 'synchro', canActivate: [unlocked], loadComponent: () => import('./pages/synchro/synchro.page').then((m) => m.SynchroPage) },
+  // Accessible sans enfant : le second parent rejoint un carnet au lieu d'en créer un.
+  { path: 'rejoindre', canActivate: [vaultGuard('unlocked')], loadComponent: () => import('./pages/rejoindre/rejoindre.page').then((m) => m.RejoindrePage) },
   { path: 'urgence', canActivate: [unlocked], loadComponent: () => import('./pages/urgence/urgence.page').then((m) => m.UrgencePage) },
-  { path: 'labo-sync', loadComponent: () => import('./labo-sync/labo-sync.page').then((m) => m.LaboSyncPage) },
 
   { path: '**', redirectTo: 'accueil' },
 ];

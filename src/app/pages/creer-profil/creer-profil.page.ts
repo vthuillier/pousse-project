@@ -1,7 +1,7 @@
 // Écran 2 : Profil de l'enfant (Profil.dc.html). Sert aussi à ajouter un autre enfant.
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import type { ChildProfile } from '../../core/model';
-import { Router } from '@angular/router';
+import { Router, RouterLink } from '@angular/router';
 import { CarnetService } from '../../core/services';
 import { ChildAvatarComponent } from '../../shared/child-avatar';
 import { ChildFormComponent, ChildFormResult } from '../../shared/child-form';
@@ -19,6 +19,8 @@ const TEXTES = {
   bienvenue: (prenom: string) => `Bienvenue, ${prenom} !`,
   pret: 'Son carnet est prêt. Il grandira avec lui.',
   ouvrir: 'Ouvrir le carnet',
+  dejaPartage: 'L’autre parent utilise déjà Pousse ?',
+  rejoindre: 'Rejoindre son carnet',
 };
 
 /** Durée de l'écran de bienvenue avant l'ouverture automatique du carnet. */
@@ -26,7 +28,7 @@ const CELEBRATION_MS = 2600;
 
 @Component({
   selector: 'app-creer-profil-page',
-  imports: [ChildFormComponent, PageHeaderComponent, ChildAvatarComponent, IllustrationComponent],
+  imports: [ChildFormComponent, PageHeaderComponent, ChildAvatarComponent, IllustrationComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav rise">
@@ -42,6 +44,7 @@ const CELEBRATION_MS = 2600;
       <p class="muted">{{ T.aide }}</p>
       @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
       <app-child-form [submitLabel]="another() ? T.ajouter : T.creer('')" [busy]="busy()" (submitted)="save($event)" />
+      <p class="join small muted">{{ T.dejaPartage }} <a routerLink="/rejoindre">{{ T.rejoindre }}</a></p>
     </main>
 
     @if (welcomed(); as c) {
@@ -60,6 +63,8 @@ const CELEBRATION_MS = 2600;
     .bar { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-top: 6px; }
     .bar span { height: 6px; border-radius: 3px; background: var(--border-soft); }
     .bar span.on { background: var(--action); }
+    .join { text-align: center; }
+    .join a { display: inline-block; min-height: var(--touch-min); line-height: var(--touch-min); font-weight: 800; }
 
     /* Écran de bienvenue de l'enfant */
     .celebrate {

@@ -8,7 +8,7 @@ public class MainActivity extends BridgeActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
-        // Plugin local du prototype : jeton drive.file et sélecteur Google natif.
+        // Plugin local de synchro : jeton drive.file et sélecteur Google natif.
         registerPlugin(DriveAuthPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);

@@ -1,6 +1,8 @@
 # Prototype v0 : synchronisation chiffrée via Google Drive
 
-21 décembre 2026 · **Version provisoire.** Le code est écrit et compile côté web, mais il n'a pas encore été testé sur des appareils. Les sections « Résultats » sont à remplir après le protocole de test décrit dans [`README.md`](../README.md).
+21 décembre 2026 · **L'écran de test v0 a été retiré de l'app** : la synchro réelle (Réglages → Partage et synchronisation) le remplace, et les tests restants se font avec elle. Ce document garde les enseignements du prototype.
+
+**Version provisoire.** Le code est écrit et compile côté web, mais il n'a pas encore été testé sur des appareils. Les sections « Résultats » sont à remplir après le protocole de test décrit dans [`README.md`](../README.md).
 
 ## Ce qui a été construit
 

@@ -1,6 +1,6 @@
 # Format de données Pousse, version 1
 
-Ce document suffit, avec un outil de cryptographie standard (libsodium) et un éditeur JSON, à relire un carnet Pousse dans 20 ans. Il décrit trois formats : l'événement, l'archive d'export (lisible sans clé) et l'enveloppe chiffrée (pour relire une base ou des fichiers chiffrés avec la clé de secours).
+Ce document suffit, avec un outil de cryptographie standard (libsodium) et un éditeur JSON, à relire un carnet Pousse dans 20 ans. Il décrit quatre formats : l'événement, l'archive d'export (lisible sans clé), l'enveloppe chiffrée (pour relire une base ou des fichiers chiffrés avec la clé de secours) et le dossier de synchronisation.
 
 Tous les textes sont en UTF-8. Les dates sont au format ISO 8601. Les identifiants sont des UUID v7.
 
@@ -131,3 +131,36 @@ Base SQLite (SQLCipher sur Android) `pousse`, version de schéma dans `meta.sche
 - Les versions (`schema`, `formatVersion`, version d'enveloppe, `schema_version`) ne sont jamais réutilisées pour un autre sens. Une nouvelle version d'enveloppe reste lisible par un lecteur qui connaît toutes les versions précédentes.
 - Les algorithmes sont standard (XChaCha20-Poly1305, Argon2id, BLAKE2b) et disponibles dans toute bibliothèque libsodium (C, JavaScript, Python avec PyNaCl, Rust, Go, etc.).
 - L'archive JSON du §2 est le moyen le plus simple de conserver un carnet : elle se lit avec n'importe quel éditeur de texte.
+
+## 4. Dossier de synchronisation
+
+Un dossier par enfant dans le stockage de la famille (Google Drive aujourd'hui). Il ne contient que des données chiffrées ; avec la clé du carnet, il suffit à reconstruire tout le carnet. Implémentation de référence : `src/app/sync/`.
+
+```
+Pousse-Carnet-<8 derniers caractères hexadécimaux de l'id de l'enfant>/
+  manifest.enc            enveloppe (§3), clé du carnet, AD = "sync-manifest:<childId>"
+  keys/sections.json      { "v": 1, "health": "<base64>", "memories": "<base64>" }
+  profile/<uuid v7>.json  { "v": 1, "data": "<base64>" }
+  events/<eventId>.json   { "v": 1, "id", "section", "data": "<base64>", "wrappedKey": "<base64>" }
+  media/<id>.meta.json    { "v": 1, "id", "section", "meta": "<base64>", "wrappedKey": "<base64>" }
+  media/<id>.orig         enveloppe binaire de l'original
+  media/<id>.thumb        enveloppe binaire de la miniature (images seulement)
+```
+
+- `manifest.enc` déchiffré : `{ "format": "pousse-sync", "version": 1, "childId", "createdAt" }`. Il sert à vérifier qu'une clé correspond bien au dossier.
+- `keys/sections.json` : les clés de section enveloppées par la clé du carnet (AD du §3). Les noms de fichiers et le champ `section` sont les seules informations en clair.
+- `profile/` : chaque modification du profil crée un fichier (enveloppe du profil, AD `profile:<childId>`). Le plus récent l'emporte ; les plus anciens sont effacés.
+- `events/` : un fichier par événement, écrit une fois et jamais modifié. `data` et `wrappedKey` sont les mêmes enveloppes que dans la base locale (§3).
+- `media/` : un média est complet quand `.meta.json` et `.orig` sont présents ; un appareil envoie les fichiers d'abord et les métadonnées en dernier.
+- **Suppression** : l'événement `deletion` est envoyé, puis les fichiers de l'entrée, de ses corrections et de ses médias sont effacés du dossier. Un appareil qui reçoit la suppression détruit aussi ses propres clés et fichiers (crypto-shredding), et n'importe jamais une entrée dont la suppression est connue.
+
+### Invitation
+
+La clé du carnet passe d'un téléphone à l'autre par un QR code montré en face à face, jamais par le stockage :
+
+```
+pousse-invite:1:<base64url de { "p": "gdrive", "c": "<childId>", "f": "<identifiant du dossier>", "k": "<clé du carnet, base64>" }>
+```
+
+L'appareil qui rejoint enveloppe la clé reçue avec sa propre clé de coffre, vérifie le manifeste, reprend les clés de section et le profil, puis télécharge le reste.
+

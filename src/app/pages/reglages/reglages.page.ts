@@ -1,7 +1,7 @@
 // Réglages : enfants, sécurité, export, fiche d'urgence, données de référence, licence, effacement.
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BookOpen, ChevronRight, Database, FileDown, FileJson, FlaskConical, Fingerprint, Lock, Plus, ShieldAlert, Siren, Trash2 } from 'lucide';
+import { BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, ShieldAlert, Siren, Trash2 } from 'lucide';
 import type { IconNode } from 'lucide';
 import { CarnetService, VaultService } from '../../core/services';
 import { ExportService, PdfService, ReferentielsService } from '../../features/contracts';
@@ -50,10 +50,13 @@ const TEXTES = {
   statutRelu: (par: string) => `Relu${par ? ' par ' + par : ''}`,
   statutNonRelu: 'Non relu par un professionnel',
   statutManquant: 'Référentiel manquant',
-  labo: 'Labo synchro (v0)',
-  laboAide: 'Prototype pour tester la synchronisation avec Google Drive.',
+  partage: 'Partage et synchronisation',
+  synchro: 'Synchroniser et inviter l’autre parent',
+  synchroAide: 'Avec votre Google Drive, chiffré de bout en bout.',
+  rejoindre: 'Rejoindre un carnet partagé',
+  rejoindreAide: 'Scanner le QR code affiché sur le téléphone de l’autre parent.',
   confidentialite: 'Confidentialité et licence',
-  aucuneDonnee: 'Aucune donnée ne quitte ce téléphone. Pousse n’a ni compte, ni serveur, ni publicité, ni outil de mesure d’audience.',
+  aucuneDonnee: 'Pousse n’a ni compte, ni serveur, ni publicité, ni outil de mesure d’audience. Rien ne part vers le projet. Avec la synchronisation, seuls des fichiers chiffrés vont vers votre propre stockage.',
   licence: 'Pousse est un logiciel libre, sous licence AGPL v3.',
   effacer: 'Effacer les données de cet appareil',
   effacerAide: 'Supprime le carnet de ce téléphone uniquement. Les autres appareils ne sont pas touchés.',
@@ -86,6 +89,22 @@ const TEXTES = {
             </a>
           }
           <a class="row-item" routerLink="/creer/profil"><span class="icon-badge action"><app-icon [icon]="Plus" /></span><span class="grow title">{{ T.ajouterEnfant }}</span></a>
+        </div>
+      </section>
+
+      <section aria-labelledby="s-par">
+        <h2 id="s-par" class="sec">{{ T.partage }}</h2>
+        <div class="list">
+          <a class="row-item" routerLink="/synchro">
+            <span class="icon-badge growth"><app-icon [icon]="Cloud" /></span>
+            <span class="grow"><span class="title">{{ T.synchro }}</span><span class="sub">{{ T.synchroAide }}</span></span>
+            <app-icon [icon]="ChevronRight" />
+          </a>
+          <a class="row-item" routerLink="/rejoindre">
+            <span class="icon-badge action"><app-icon [icon]="QrCode" /></span>
+            <span class="grow"><span class="title">{{ T.rejoindre }}</span><span class="sub">{{ T.rejoindreAide }}</span></span>
+            <app-icon [icon]="ChevronRight" />
+          </a>
         </div>
       </section>
 
@@ -144,14 +163,6 @@ const TEXTES = {
         </details>
       </section>
 
-      <section aria-labelledby="s-lab">
-        <a class="row-item" routerLink="/labo-sync" id="s-lab">
-          <span class="icon-badge reminder"><app-icon [icon]="FlaskConical" /></span>
-          <span class="grow"><span class="title">{{ T.labo }}</span><span class="sub">{{ T.laboAide }}</span></span>
-          <app-icon [icon]="ChevronRight" />
-        </a>
-      </section>
-
       <section class="card" aria-labelledby="s-lic">
         <h2 id="s-lic" class="sec"><app-icon [icon]="BookOpen" /> {{ T.confidentialite }}</h2>
         <p>{{ T.aucuneDonnee }}</p>
@@ -194,7 +205,8 @@ export class ReglagesPage {
   protected readonly FileDown = FileDown;
   protected readonly Siren = Siren;
   protected readonly Database = Database;
-  protected readonly FlaskConical: IconNode = FlaskConical;
+  protected readonly Cloud: IconNode = Cloud;
+  protected readonly QrCode: IconNode = QrCode;
   protected readonly BookOpen = BookOpen;
   protected readonly Trash2 = Trash2;
   protected readonly ShieldAlert = ShieldAlert;

@@ -3,6 +3,7 @@ import { registerLocaleData } from '@angular/common';
 import localeFr from '@angular/common/locales/fr';
 import { Router, provideRouter, withComponentInputBinding, withViewTransitions } from '@angular/router';
 import { Motion } from './shared/motion';
+import { SyncService } from './sync/sync.service';
 import { routes } from './app.routes';
 import { CarnetService, VaultService } from './core/services';
 import { SecureVaultService } from './core/vault.service';
@@ -52,9 +53,11 @@ export const appConfig: ApplicationConfig = {
     { provide: UpcomingService, useClass: UpcomingServiceImpl },
     { provide: RemindersService, useClass: RemindersServiceImpl },
     { provide: PdfService, useClass: PdfServiceImpl },
-    // Instancie les rappels pour qu'ils se replanifient à chaque changement du carnet.
+    // Instancie les rappels pour qu'ils se replanifient à chaque changement du carnet,
+    // et la synchro pour qu'elle démarre au déverrouillage.
     provideAppInitializer(() => {
       inject(RemindersService);
+      inject(SyncService);
     }),
   ],
 };

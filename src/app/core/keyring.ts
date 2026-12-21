@@ -187,3 +187,23 @@ export function isContentType(t: EventType): t is ContentType {
   return t !== 'correction' && t !== 'deletion';
 }
 
+
+/**
+ * Reprend sur cet appareil un carnet reçu d'un autre membre (synchro) : vérifie que les clés de
+ * section s'ouvrent avec la clé du carnet, puis enveloppe la clé du carnet par la clé du coffre local.
+ */
+export async function adoptCarnetKeys(
+  vaultKey: Uint8Array,
+  childId: string,
+  carnetKey: Uint8Array,
+  wrappedHealthKey: string,
+  wrappedMemoriesKey: string,
+): Promise<{ keys: CarnetKeys; wrappedCarnetKey: string }> {
+  const carnet = new Uint8Array(carnetKey);
+  const health = await open(carnet, adSection(childId, 'health'), await fromBase64(wrappedHealthKey));
+  const memories = await open(carnet, adSection(childId, 'memories'), await fromBase64(wrappedMemoriesKey));
+  return {
+    keys: { carnet, sections: { health, memories } },
+    wrappedCarnetKey: await toBase64(await seal(vaultKey, adCarnet(childId), carnet)),
+  };
+}

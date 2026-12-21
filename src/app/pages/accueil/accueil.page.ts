@@ -10,6 +10,7 @@ import { formatAge, formatDateTimeFr, formatDecimal, relativeFromToday } from '.
 import { IconComponent } from '../../shared/icon';
 import { IllustrationComponent } from '../../shared/illustration';
 import { Motion } from '../../shared/motion';
+import { SyncPhase, SyncService } from '../../sync/sync.service';
 import { SparklineComponent } from '../../shared/sparkline';
 import { TimelineRowComponent } from '../../shared/timeline-row';
 
@@ -17,6 +18,17 @@ const TEXTES = {
   reglages: 'Réglages',
   aujourdhui: 'aujourd’hui',
   surTelephone: 'Sur ce téléphone',
+  synchro: {
+    syncing: 'Synchronisation…',
+    ok: 'Synchronisé',
+    offline: 'Hors ligne, envoi plus tard',
+    'needs-auth': 'Synchro : reconnexion à Google',
+    error: 'Synchro en échec',
+    stopped: 'Synchro arrêtée',
+  } as Record<SyncPhase, string>,
+  presquePlein: 'Stockage presque plein',
+  pleinTexte: 'Le stockage de synchronisation est presque plein. Libérez de la place pour que la synchronisation continue.',
+  voir: 'Voir',
   changerEnfant: 'Changer d’enfant',
   aVenir: 'À venir',
   taille: 'Taille',
@@ -47,10 +59,23 @@ const TEXTES = {
             } @else {
               <h1>{{ c.firstName }}</h1>
             }
-            <p class="muted small">{{ age() }} {{ T.aujourdhui }} · {{ T.surTelephone }}</p>
+            <p class="muted small">{{ age() }} {{ T.aujourdhui }} ·
+              @if (sync(); as s) {
+                <span class="sync" [class.warn]="problem()">{{ s.nearlyFull && s.phase === 'ok' ? T.presquePlein : T.synchro[s.phase] }}</span>
+              } @else {
+                {{ T.surTelephone }}
+              }
+            </p>
           </div>
           <a class="icon-btn" routerLink="/reglages" [attr.aria-label]="T.reglages"><app-icon [icon]="Settings" /></a>
         </header>
+
+        @if (problem() && sync(); as s) {
+          <div class="notice warn sync-alert" role="alert">
+            <span class="grow">{{ s.error ?? T.pleinTexte }}</span>
+            <a class="btn small outline" routerLink="/synchro">{{ T.voir }}</a>
+          </div>
+        }
 
         @if (menuOpen()) {
           <ul class="menu card" role="menu">
@@ -129,6 +154,11 @@ const TEXTES = {
     .stat:active { transform: scale(0.97); }
     .menu-item { display: flex; align-items: center; gap: var(--s-md); width: 100%; min-height: var(--touch-min); padding: 0 var(--s-sm); background: none; border: 0; border-radius: 12px; font-weight: 700; cursor: pointer; text-align: left; }
     .menu-item.on { background: var(--action-tint); color: var(--action-on-tint); }
+    .sync { color: var(--growth-on-tint); font-weight: 700; text-decoration: none; }
+    .sync.warn { color: var(--health-text); font-weight: 800; }
+    .sync-alert { align-items: center; }
+    .sync-alert .grow { flex: 1; }
+    .sync-alert .btn { flex: none; }
     .eyebrow { font-family: var(--font-body); font-size: var(--fs-caption); font-weight: 800; letter-spacing: 0.08em; text-transform: uppercase; margin-bottom: var(--s-md); }
     .soon { list-style: none; margin: 0; padding: 0; display: flex; flex-direction: column; gap: var(--s-md); }
     .soon-item { display: flex; align-items: center; gap: var(--s-md); min-height: var(--touch-min); text-decoration: none; color: inherit; }
@@ -155,6 +185,12 @@ export class AccueilPage {
   protected readonly child = this.carnet.currentChild;
   protected readonly children = this.carnet.children;
   protected readonly menuOpen = signal(false);
+  protected readonly sync = inject(SyncService).current;
+  /** Problème de synchro à montrer : une synchro qui échoue ne doit jamais passer inaperçue. */
+  protected readonly problem = computed(() => {
+    const s = this.sync();
+    return !!s && (s.nearlyFull || s.phase === 'error' || s.phase === 'needs-auth' || s.phase === 'stopped');
+  });
   private readonly motion = inject(Motion);
   private readonly appRef = inject(ApplicationRef);
   private readonly headAvatar = viewChild('headAvatar', { read: ElementRef<HTMLElement> });

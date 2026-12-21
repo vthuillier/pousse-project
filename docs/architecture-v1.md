@@ -1,6 +1,6 @@
 # Architecture de la v1
 
-21 décembre 2026. La v1 est l'app locale : un seul téléphone, sans synchronisation (voir `CLAUDE.md`, roadmap). Le prototype de synchro v0 reste accessible dans l'app (Réglages → Labo synchro) pour les tests Drive.
+21 décembre 2026. La v1 est l'app locale. La synchronisation (début de la v2) est en place avec Google Drive : voir la section « Synchronisation ». Le prototype v0 a été retiré ; ses enseignements sont dans `docs/prototype-v0.md`.
 
 ## Pile
 
@@ -18,7 +18,7 @@ Angular 22 (composants standalone, signaux, sans zone.js), Capacitor 9 (Android 
 | PDF | `pdf-lib` + `@pdf-lib/fontkit` (polices Nunito/Fredoka embarquées) |
 | Icônes | `lucide` via `src/app/shared/icon.ts` |
 | Polices | `@fontsource/fredoka`, `@fontsource/nunito` (aucun appel réseau) |
-| QR (v0) | `qrcode`, `barcode-detector` (zxing-wasm local) |
+| QR (invitation) | `qrcode`, `barcode-detector` (zxing-wasm local) |
 
 Interdits : SDK d'analytics, de publicité ou de crash reporting ; appel réseau vers un CDN ou un service tiers (polices, wasm, images) ; crypto maison ; donnée médicale inventée.
 
@@ -36,7 +36,7 @@ src/app/
   referentiels/    types.ts (CONTRAT), growth.ts (calculs LMS), service de chargement (propriétaire : référentiels)
   shared/          composants réutilisables (icon.ts)
   pages/<écran>/   un dossier par écran
-  labo-sync/       prototype v0 (synchro Drive), ne pas modifier
+  sync/            synchro : stockage interchangeable, Google Drive, moteur, service, invitation
 referentiels/      fichiers JSON sourcés, copiés dans l'app sous /referentiels/
 public/illustrations/  images générées (propriétaire : images)
 ```
@@ -75,6 +75,17 @@ Chaque enveloppe : XChaCha20-Poly1305, nonce aléatoire de 24 octets, identifian
 - Cibles tactiles ≥ 44 px, contraste ≥ 4,5:1, classes de `src/styles.css`, couleurs par domaine (`design/README.md`).
 - Saisie d'une mesure en ~10 secondes : valeurs par défaut « Aujourd'hui » et « Moi », clavier numérique.
 - Mouvement (`src/app/shared/motion.ts`, section « Mouvement » de `src/styles.css`) : écran d'ouverture en HTML/CSS dans `src/index.html` ; transitions entre écrans par les View Transitions du routeur, dont le sens (avant, retour, onglet, ouverture du carnet, changement d'enfant) est posé sur `html[data-vt]` ; entrée en cascade avec la classe `rise` ; la pastille de l'enfant (`view-transition-name: child-avatar`) voyage entre l'écran de bienvenue, le menu des enfants et l'en-tête de l'accueil. Tout est coupé si le téléphone demande moins d'animations.
+
+## Synchronisation
+
+- `sync/storage.ts` : interface `SyncStorage` (lister, lire, écrire, supprimer, quota) et `MemoryStorage` pour les tests. `sync/drive.ts` : Google Drive, scope `drive.file` seul, jeton obtenu par le plugin natif `DriveAuthPlugin` (Android).
+- `sync/sync-engine.ts` : publier un carnet, le rejoindre, un cycle de synchro. Indépendant d'Angular, testé avec deux appareils simulés (`sync-engine.spec.ts`).
+- Le carnet (`SecureCarnetService`) implémente `SyncBridge` (`sync/bridge.ts`) : la synchro ne manipule que des enregistrements chiffrés, que le carnet vérifie en les ouvrant avant de les garder.
+- `sync/sync.service.ts` : cycles automatiques (déverrouillage, 4 s après une saisie, retour dans l'app, retour du réseau), jamais de fenêtre Google sans action de l'utilisateur, état visible sur l'accueil et alerte au-delà de 90 % du stockage.
+- Écrans : `pages/synchro` (connexion, état, invitation, arrêt) et `pages/rejoindre` (scan du QR, sélecteur Google).
+- Format du dossier : `docs/format-v1.md`, §4.
+- Limite connue : le profil de l'enfant est remplacé en entier, le plus récent l'emporte. Deux modifications hors ligne de champs différents du profil ne se fusionnent pas.
+- Point à valider sur téléphones : avec `drive.file`, le second parent voit-il les fichiers écrits par le premier après avoir désigné le dossier ? (voir `docs/prototype-v0.md`).
 
 ## Répartition
 

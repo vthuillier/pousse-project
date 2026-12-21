@@ -24,6 +24,8 @@ export interface CarnetStore {
   shredEvents(ids: string[]): Promise<void>;
 
   getMedia(id: string): Promise<MediaRecord | null>;
+  /** Médias d'un enfant, y compris ceux détruits (meta et clé à NULL). */
+  listMedia(childId: string): Promise<MediaRecord[]>;
   putMedia(rec: MediaRecord): Promise<void>;
   shredMedia(ids: string[]): Promise<void>;
 }
@@ -190,6 +192,10 @@ export class SqliteStore implements CarnetStore {
     const v = r.values?.[0];
     return v ? { id: v['id'], childId: v['child_id'], section: v['section'], meta: v['meta'] ?? null, wrappedKey: v['wrapped_key'] ?? null } : null;
   }
+  async listMedia(childId: string): Promise<MediaRecord[]> {
+    const r = await this.conn.query(`SELECT * FROM media WHERE child_id = ?`, [childId]);
+    return (r.values ?? []).map((v) => ({ id: v['id'], childId: v['child_id'], section: v['section'], meta: v['meta'] ?? null, wrappedKey: v['wrapped_key'] ?? null }));
+  }
   async putMedia(rec: MediaRecord): Promise<void> {
     await this.conn.run(`INSERT INTO media (id, child_id, section, meta, wrapped_key) VALUES (?, ?, ?, ?, ?)`, [
       rec.id,
@@ -284,6 +290,10 @@ export class IndexedDbStore implements CarnetStore {
   }
   async getMedia(id: string): Promise<MediaRecord | null> {
     return ((await this.tx<MediaRecord>('media', 'readonly', (s) => s.get(id))) as MediaRecord | undefined) ?? null;
+  }
+  async listMedia(childId: string): Promise<MediaRecord[]> {
+    const all = ((await this.tx<MediaRecord[]>('media', 'readonly', (s) => s.getAll())) ?? []) as MediaRecord[];
+    return all.filter((m) => m.childId === childId);
   }
   async putMedia(rec: MediaRecord): Promise<void> {
     await this.tx('media', 'readwrite', (s) => s.add(rec));

@@ -9,7 +9,7 @@ export type TransitionKind = 'forward' | 'back' | 'tab-next' | 'tab-prev' | 'rev
 /** Ordre des onglets, pour faire glisser l'écran du bon côté. */
 const TABS = ['accueil', 'croissance', 'sante', 'souvenirs'];
 /** Écrans après lesquels on « ouvre » le carnet (zoom doux plutôt que glissement). */
-const REVEAL_FROM = new Set(['deverrouiller', 'creer/profil']);
+const REVEAL_FROM = new Set(['deverrouiller', 'creer/profil', 'rejoindre']);
 /** Durée minimale de l'écran d'ouverture, pour que la pousse ait le temps de sortir. */
 const SPLASH_MIN_MS = 1500;
 const SPLASH_OUT_MS = 520;

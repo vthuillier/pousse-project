@@ -22,7 +22,7 @@ import java.util.Collections;
 import java.util.Map;
 
 /**
- * Prototype v0 : jeton OAuth Google limité au scope drive.file, et sélecteur Google natif.
+ * Synchro : jeton OAuth Google limité au scope drive.file, et sélecteur Google natif.
  *
  * Utilise l'API AuthorizationClient de Google Identity Services. Le sélecteur web (Google Picker JS)
  * ne peut plus s'afficher dans une WebView, d'où ce plugin natif.
@@ -36,7 +36,6 @@ public class DriveAuthPlugin extends Plugin {
 
     private ActivityResultLauncher<IntentSenderRequest> launcher;
     private PluginCall pending;
-    private boolean pendingIsPick;
 
     @Override
     public void load() {
@@ -50,7 +49,10 @@ public class DriveAuthPlugin extends Plugin {
         return Identity.getAuthorizationClient(getActivity());
     }
 
-    /** Obtient un jeton d'accès drive.file. Ouvre le choix du compte et le consentement si besoin. */
+    /**
+     * Obtient un jeton d'accès drive.file. Ouvre le choix du compte et le consentement si besoin, sauf
+     * avec interactive = false (synchro automatique) : l'appel échoue alors avec le code NEEDS_CONSENT.
+     */
     @PluginMethod
     public void authorize(PluginCall call) {
         AuthorizationRequest.Builder b = AuthorizationRequest.builder()
@@ -58,7 +60,7 @@ public class DriveAuthPlugin extends Plugin {
         if (call.getBoolean("selectAccount", false)) {
             b.setPrompt(AuthorizationRequest.Prompt.SELECT_ACCOUNT);
         }
-        run(call, b.build(), false);
+        run(call, b.build(), call.getBoolean("interactive", true));
     }
 
     /**
@@ -86,7 +88,7 @@ public class DriveAuthPlugin extends Plugin {
         run(call, b.build(), true);
     }
 
-    private void run(PluginCall call, AuthorizationRequest request, boolean isPick) {
+    private void run(PluginCall call, AuthorizationRequest request, boolean interactive) {
         if (pending != null) {
             call.reject("Une autorisation est déjà en cours");
             return;
@@ -95,13 +97,16 @@ public class DriveAuthPlugin extends Plugin {
             .authorize(request)
             .addOnSuccessListener(result -> {
                 if (result.hasResolution()) {
+                    if (!interactive) {
+                        call.reject("Connexion Google à renouveler", "NEEDS_CONSENT");
+                        return;
+                    }
                     PendingIntent pi = result.getPendingIntent();
                     if (pi == null) {
                         call.reject("Résolution demandée sans PendingIntent");
                         return;
                     }
                     pending = call;
-                    pendingIsPick = isPick;
                     launcher.launch(new IntentSenderRequest.Builder(pi.getIntentSender()).build());
                 } else {
                     call.resolve(toJs(result));

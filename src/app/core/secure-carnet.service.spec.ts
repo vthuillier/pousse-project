@@ -30,6 +30,7 @@ class MemStore implements CarnetStore {
     for (const e of this.events) if (ids.includes(e.id)) { e.data = null; e.wrappedKey = null; }
   }
   async getMedia(id: string) { return this.media.get(id) ?? null; }
+  async listMedia(childId: string) { return [...this.media.values()].filter((m) => m.childId === childId).map((m) => ({ ...m })); }
   async putMedia(r: MediaRecord) { this.media.set(r.id, r); }
   async shredMedia(ids: string[]) {
     for (const id of ids) { const m = this.media.get(id); if (m) { m.meta = null; m.wrappedKey = null; } }
