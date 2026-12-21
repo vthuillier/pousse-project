@@ -9,7 +9,7 @@ import { IconComponent } from '../../shared/icon';
 import { OnboardingState } from '../../shared/onboarding-state';
 import { PageHeaderComponent } from '../../shared/page-header';
 import { PendingStorage, StorageChoice } from '../../shared/pending-storage';
-import { normalizeServerUrl, WebDavClient, WebDavError } from '../../sync/webdav';
+import { normalizeServerUrl, WebDavClient, WebDavError, WebDavStorage } from '../../sync/webdav';
 
 const TEXTES = {
   titre: 'Où garder le carnet ?',
@@ -26,6 +26,9 @@ const TEXTES = {
   guide: 'Pas encore de serveur ? Le guide d’installation est dans docs/auto-hebergement.md, dans le dépôt de Pousse.',
   deja: 'J’ai déjà un carnet sur ce serveur',
   continuer: 'Continuer',
+  existants: 'Ce serveur contient déjà un carnet. Voulez-vous le retrouver, ou en créer un nouveau ?',
+  retrouver: 'Retrouver mon carnet',
+  nouveau: 'Créer un nouveau carnet',
   verification: 'Vérification…',
   mdpRefuse: 'Le serveur refuse cet identifiant ou ce mot de passe.',
   injoignable: 'Le serveur ne répond pas. Vérifiez l’adresse et la connexion.',
@@ -42,6 +45,13 @@ const TEXTES = {
       <app-compagnon pose="nuage" [width]="120" />
       <p class="muted">{{ T.intro }}</p>
       @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
+      @if (existing()) {
+        <section class="card existing rise" role="alert">
+          <p><strong>{{ T.existants }}</strong></p>
+          <a class="btn block" routerLink="/connexion">{{ T.retrouver }}</a>
+          <button type="button" class="btn block outline" [disabled]="busy()" (click)="next(true)">{{ T.nouveau }}</button>
+        </section>
+      }
 
       <div class="choices" role="radiogroup" [attr.aria-label]="T.titre">
         <button type="button" class="choice" role="radio" [attr.aria-checked]="choice() === 'server'" [class.on]="choice() === 'server'" (click)="pick('server')">
@@ -86,6 +96,7 @@ const TEXTES = {
     .grow { display: flex; flex-direction: column; flex: 1; min-width: 0; }
     .title { font-weight: 800; }
     .sub { font-size: var(--fs-small); color: var(--ink-muted); }
+    .existing { display: flex; flex-direction: column; gap: var(--s-md); }
     .form { display: flex; flex-direction: column; gap: var(--s-sm); }
     .deja { min-height: 44px; display: inline-flex; align-items: center; font-weight: 700; }
   `,
@@ -105,10 +116,13 @@ export class StockagePage {
   protected readonly mdp = signal('');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
+  /** Le serveur saisi contient déjà un carnet : on propose de le retrouver avant d'en créer un second. */
+  protected readonly existing = signal(false);
 
   protected pick(c: StorageChoice): void {
     this.choice.set(c);
     this.error.set('');
+    this.existing.set(false);
   }
 
   protected ready(): boolean {
@@ -116,7 +130,7 @@ export class StockagePage {
     return c === 'local' || c === 'drive' || (c === 'server' && !!this.url() && !!this.user() && !!this.mdp());
   }
 
-  protected async next(): Promise<void> {
+  protected async next(force = false): Promise<void> {
     const c = this.choice();
     if (!c || !this.ready() || this.busy()) return;
     this.busy.set(true);
@@ -126,7 +140,12 @@ export class StockagePage {
       if (c === 'server') {
         // Vérifié avant de créer le coffre : une faute de frappe ne laisse rien derrière elle.
         const account = { url: normalizeServerUrl(this.url()), username: this.user().trim(), password: this.mdp() };
-        await new WebDavClient(account).check();
+        const client = new WebDavClient(account);
+        await client.check();
+        if (!force && (await this.hasCarnet(client))) {
+          this.existing.set(true);
+          return;
+        }
         this.pending.server.set(account);
         this.mdp.set('');
       }
@@ -139,6 +158,15 @@ export class StockagePage {
     } finally {
       this.busy.set(false);
     }
+  }
+
+  /** Un dossier Pousse-Carnet-… avec son manifeste : un dossier vide (reste d'un essai) ne compte pas. */
+  private async hasCarnet(client: WebDavClient): Promise<boolean> {
+    const folders = ((await client.propfind([])) ?? []).filter((e) => e.collection && e.name.startsWith('Pousse-Carnet-'));
+    for (const f of folders) {
+      if ((await new WebDavStorage(client, f.name).list('')).some((x) => x.name === 'manifest.enc')) return true;
+    }
+    return false;
   }
 
   private message(e: unknown): string {
