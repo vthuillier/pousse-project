@@ -4,14 +4,14 @@ import { Injectable } from '@angular/core';
 import type { ActivatedRouteSnapshot } from '@angular/router';
 
 /** Nom de la transition, lu par le CSS via `html[data-vt]`. */
-export type TransitionKind = 'forward' | 'back' | 'tab-next' | 'tab-prev' | 'reveal' | 'child';
+export type TransitionKind = 'forward' | 'back' | 'tab-next' | 'tab-prev' | 'reveal' | 'child' | 'swipe-next' | 'swipe-prev';
 
 /** Ordre des onglets, pour faire glisser l'écran du bon côté. */
 const TABS = ['accueil', 'croissance', 'sante', 'souvenirs'];
 /** Écrans après lesquels on « ouvre » le carnet (zoom doux plutôt que glissement). */
-const REVEAL_FROM = new Set(['deverrouiller', 'creer/profil', 'rejoindre']);
+const REVEAL_FROM = new Set(['deverrouiller', 'creer/profil', 'rejoindre', 'choisir', 'naissance']);
 /** Durée minimale de l'écran d'ouverture, pour que la pousse ait le temps de sortir. */
-const SPLASH_MIN_MS = 1500;
+const SPLASH_MIN_MS = 1900;
 const SPLASH_OUT_MS = 520;
 
 type DocWithVT = Document & {

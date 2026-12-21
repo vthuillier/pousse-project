@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { ageParts, formatAge, formatDateFr, formatDateTimeFr, formatDecimal, isoForPrecision, parseDecimal, relativeFromToday, todayIso } from './format';
+import { ageParts, childSubtitle, formatAge, formatDateFr, formatDateTimeFr, formatDecimal, isoForPrecision, parseDecimal, relativeFromToday, todayIso } from './format';
 
 describe('parseDecimal', () => {
   it('accepte la virgule et le point', () => {
@@ -58,5 +58,17 @@ describe('dates', () => {
   it('todayIso et précision', () => {
     expect(todayIso(now)).toBe('2026-12-21');
     expect(isoForPrecision('2026-12-21', 'month')).toBe('2026-12');
+  });
+});
+
+describe('childSubtitle', () => {
+  it('donne le mois de grossesse tant que l’enfant est attendu', () => {
+    const c = { birthDate: '2027-05-14', expected: { pregnancyStart: '2026-08-21' } };
+    expect(childSubtitle(c, '2026-08-21')).toBe('1er mois de grossesse');
+    expect(childSubtitle(c, '2026-12-21')).toBe('5e mois de grossesse');
+    expect(childSubtitle(c, '2027-06-01')).toBe('9e mois de grossesse');
+  });
+  it('donne l’âge une fois l’enfant né', () => {
+    expect(childSubtitle({ birthDate: '2025-03-01' }, '2026-12-21')).toBe('21 mois');
   });
 });

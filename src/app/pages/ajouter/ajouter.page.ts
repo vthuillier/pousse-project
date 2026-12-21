@@ -36,6 +36,8 @@ const TEXTES = {
 
 const MAIN: ContentType[] = ['measure', 'vaccine', 'appointment', 'memory', 'photo', 'document'];
 const OTHER: ContentType[] = ['exam', 'treatment', 'allergy'];
+/** Avant la naissance : pas de mesure ni de vaccin de l'enfant. */
+const MAIN_EXPECTED: ContentType[] = ['photo', 'memory', 'appointment', 'document'];
 
 @Component({
   selector: 'app-ajouter-page',
@@ -51,7 +53,7 @@ const OTHER: ContentType[] = ['exam', 'treatment', 'allergy'];
         </header>
 
         <div class="grid" role="group" [attr.aria-label]="T.types">
-          @for (t of main; track t) {
+          @for (t of main(); track t) {
             <button type="button" class="type" [class]="meta[t].domain" [attr.aria-pressed]="selected() === t" (click)="selected.set(t)">
               <app-icon [icon]="meta[t].icon" />
               <span>{{ meta[t].label }}</span>
@@ -95,7 +97,7 @@ const OTHER: ContentType[] = ['exam', 'treatment', 'allergy'];
 export class AjouterPage {
   protected readonly T = TEXTES;
   protected readonly X = X;
-  protected readonly main = MAIN;
+  protected readonly main = computed(() => (this.carnet.currentChild()?.expected ? MAIN_EXPECTED : MAIN));
   protected readonly other = OTHER;
   protected readonly meta = TYPE_META;
 
@@ -111,7 +113,7 @@ export class AjouterPage {
 
   protected readonly child = this.carnet.currentChild;
   protected readonly prenom = computed(() => this.child()?.firstName ?? '');
-  protected readonly selected = signal<ContentType>('measure');
+  protected readonly selected = signal<ContentType>(this.carnet.currentChild()?.expected ? 'photo' : 'measure');
   protected readonly busy = signal(false);
   protected readonly error = signal('');
   protected readonly prefill = signal<VaccinePrefill | null>(null);

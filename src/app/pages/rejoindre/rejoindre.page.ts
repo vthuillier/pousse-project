@@ -1,5 +1,6 @@
 // Rejoindre un carnet partagé : scan du QR code montré par l'autre parent, connexion Google,
 // désignation du dossier dans le sélecteur Google, puis reconstruction du carnet sur ce téléphone.
+import { CompagnonComponent } from '../../shared/compagnon';
 import { ChangeDetectionStrategy, Component, ElementRef, inject, OnDestroy, signal, viewChild } from '@angular/core';
 import { Router } from '@angular/router';
 import { Camera, FolderOpen, Keyboard } from 'lucide';
@@ -33,7 +34,7 @@ const TEXTES = {
 
 @Component({
   selector: 'app-rejoindre-page',
-  imports: [PageHeaderComponent, IconComponent],
+  imports: [PageHeaderComponent, IconComponent, CompagnonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav rise">
@@ -42,6 +43,7 @@ const TEXTES = {
       @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
 
       @if (!code()) {
+        @if (!scanning()) { <app-compagnon pose="partage" [width]="160" /> }
         <p class="muted">{{ T.intro }}</p>
         @if (scanning()) {
           <div class="viewfinder">

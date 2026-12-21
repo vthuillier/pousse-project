@@ -9,11 +9,13 @@ import { correctedAgeDays, daysToMonths } from '../../referentiels/growth';
 import { GrowthIndicator, GrowthTable } from '../../referentiels/types';
 import { formatAge, formatDateFr, formatDecimal } from '../../shared/format';
 import { IconComponent } from '../../shared/icon';
-import { IllustrationComponent } from '../../shared/illustration';
+import { CompagnonComponent } from '../../shared/compagnon';
 import { PageHeaderComponent } from '../../shared/page-header';
 import { AgeWindow, ChartModel, WINDOWS, bandPath, buildChartModel, linear, toPath, windowForAge } from './chart-logic';
 
 const TEXTES = {
+  attenduTitre: 'Les courbes commenceront à la naissance',
+  attenduTexte: 'Dès la première mesure, vous verrez ici sa taille et son poids sur les courbes de l’OMS.',
   titre: (prenom: string) => `Croissance de ${prenom}`,
   onglets: { height: 'Taille', weight: 'Poids', head: 'Crâne', bmi: 'IMC' } as Record<GrowthIndicator, string>,
   ongletsLabel: 'Mesure affichée',
@@ -72,21 +74,29 @@ interface Drawn {
 
 @Component({
   selector: 'app-croissance-page',
-  imports: [RouterLink, IconComponent, IllustrationComponent, PageHeaderComponent],
+  imports: [RouterLink, IconComponent, CompagnonComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
       <app-page-header [title]="T.titre(child()?.firstName ?? '')" backFallback="/accueil" />
 
+      @if (!child()?.expected) {
       <div class="segmented" role="tablist" [attr.aria-label]="T.ongletsLabel">
         @for (i of indicators; track i) {
           <button type="button" role="tab" [attr.aria-selected]="indicator() === i" (click)="indicator.set(i)">{{ T.onglets[i] }}</button>
         }
       </div>
+      }
 
-      @if (!hasAnyMeasure()) {
+      @if (child()?.expected) {
         <div class="empty-state">
-          <app-illustration name="croissance-vide" [width]="180" />
+          <app-compagnon pose="croissance" [width]="180" />
+          <h2>{{ T.attenduTitre }}</h2>
+          <p>{{ T.attenduTexte }}</p>
+        </div>
+      } @else if (!hasAnyMeasure()) {
+        <div class="empty-state">
+          <app-compagnon pose="croissance" [width]="180" />
           <h2>{{ T.videTitre }}</h2>
           <p>{{ T.videTexte }}</p>
           <a class="btn" routerLink="/ajouter" [queryParams]="{ type: 'measure' }"><app-icon [icon]="Plus" />{{ T.ajouter }}</a>

@@ -68,3 +68,21 @@ export interface ExamSchedule {
   meta: ReferentialMeta;
   exams: ExamStep[];
 }
+
+/** Rendez-vous du suivi de grossesse, placés en mois de grossesse (1 à 9) depuis la date de début. */
+export interface PregnancyStep {
+  id: string;
+  label: string;
+  /** Premier et dernier mois de grossesse de la période (inclus). */
+  fromMonth: number;
+  toMonth: number;
+  /** Moment tel que la source le dit (« 4e mois », « Avant la fin du 3e mois »). */
+  whenLabel: string;
+  details: string[];
+  mandatory: boolean;
+}
+
+export interface PregnancySchedule {
+  meta: ReferentialMeta;
+  steps: PregnancyStep[];
+}

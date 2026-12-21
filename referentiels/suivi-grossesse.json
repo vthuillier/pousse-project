@@ -1,0 +1,112 @@
+{
+  "meta": {
+    "id": "suivi-grossesse",
+    "version": "fiche vérifiée le 2026-03-16",
+    "publishedAt": "2026-03-16",
+    "transcribedAt": "2026-12-21",
+    "reviewedBy": null,
+    "status": "transcrit-non-relu",
+    "source": {
+      "title": "Grossesse : examens médicaux",
+      "publisher": "Service-Public.fr (DILA, Premier ministre), citant les articles R2122-1 à R2122-3 du Code de la santé publique",
+      "url": "https://www.service-public.gouv.fr/particuliers/vosdroits/F963"
+    },
+    "notes": "Transcrit le 2026-12-21 depuis la fiche service-public F963, « Vérifié le 16 mars 2026 » : 7 consultations, la 1re avant la fin du 3e mois, puis une par mois du 4e au 9e mois ; consultation pré-anesthésique obligatoire au 8e mois.\nEntretien prénatal précoce : obligatoire selon F963 (« une fois la déclaration de grossesse effectuée ») ; le moment conseillé vient de la page Assurance Maladie « Suivi mensuel de la grossesse à partir du 4e mois » (ameli.fr, 2 juin 2026, https://www.ameli.fr/assure/sante/devenir-parent/grossesse/grossesse-en-bonne-sante/grossesse/consultation-suivi-mensuel) : « de préférence dès le 4e mois. Mais il n’est jamais trop tard pour le réaliser ».\nMois de grossesse : comptés en mois civils à partir de la date de début de grossesse saisie par la famille (celle que donne le médecin ou la sage-femme). L’app ne calcule ni le terme ni les semaines d’aménorrhée : la date prévue d’accouchement est saisie telle que donnée par le professionnel.\nÉcart entre sources : ameli place la 2e échographie au 4e mois (« entre 20 et 24 semaines d’aménorrhée »), F963 la cite au 5e mois. Ce fichier suit F963 ; à trancher à la relecture.\nDétail des examens biologiques volontairement résumé (« prise de sang », « dépistages ») : la liste complète est sur la fiche.\nNon repris : suivi après l’accouchement (entretien postnatal, examen postnatal de la mère), dépistage néonatal.\nNon relu par un professionnel de santé."
+  },
+  "steps": [
+    {
+      "id": "g01-consultation-1",
+      "label": "1re consultation",
+      "fromMonth": 1,
+      "toMonth": 3,
+      "whenLabel": "Avant la fin du 3e mois",
+      "details": [
+        "Le médecin ou la sage-femme fait la déclaration de grossesse à l’Assurance maladie et à la Caf (ou la MSA).",
+        "1re échographie, dite de datation.",
+        "Examens prescrits lors de cette consultation (prise de sang, dépistages)."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g02-entretien-prenatal",
+      "label": "Entretien prénatal précoce",
+      "fromMonth": 4,
+      "toMonth": 9,
+      "whenLabel": "Conseillé dès le 4e mois",
+      "details": [
+        "Obligatoire. Avec une sage-femme ou un médecin, seule ou en couple : un temps d’échange sur le projet de naissance et les besoins d’accompagnement.",
+        "Il n’est jamais trop tard pour le faire. Le calendrier des séances de préparation à la naissance y est défini."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g03-consultation-2",
+      "label": "2e consultation",
+      "fromMonth": 4,
+      "toMonth": 4,
+      "whenLabel": "4e mois",
+      "details": [
+        "Un examen de prévention bucco-dentaire est possible à partir du 4e mois."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g04-consultation-3",
+      "label": "3e consultation",
+      "fromMonth": 5,
+      "toMonth": 5,
+      "whenLabel": "5e mois",
+      "details": [
+        "Prise de sang.",
+        "Échographie : morphologie et croissance du fœtus."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g05-consultation-4",
+      "label": "4e consultation",
+      "fromMonth": 6,
+      "toMonth": 6,
+      "whenLabel": "6e mois",
+      "details": [
+        "Prise de sang."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g06-consultation-5",
+      "label": "5e consultation",
+      "fromMonth": 7,
+      "toMonth": 7,
+      "whenLabel": "7e mois",
+      "details": [
+        "Échographie : emplacement du placenta, position et développement du bébé.",
+        "Les séances de préparation à la naissance et à la parentalité commencent le plus souvent à partir du 7e mois."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g07-consultation-6",
+      "label": "6e consultation",
+      "fromMonth": 8,
+      "toMonth": 8,
+      "whenLabel": "8e mois",
+      "details": [
+        "Consultation pré-anesthésique, obligatoire même sans péridurale.",
+        "2e détermination du groupe sanguin, à ce rendez-vous ou au suivant."
+      ],
+      "mandatory": true
+    },
+    {
+      "id": "g08-consultation-7",
+      "label": "7e consultation",
+      "fromMonth": 9,
+      "toMonth": 9,
+      "whenLabel": "9e mois",
+      "details": [
+        "Dernière consultation avant la naissance."
+      ],
+      "mandatory": true
+    }
+  ]
+}

@@ -415,6 +415,11 @@ html[data-vt='reveal']::view-transition-new(root) { animation: vt-settle 620ms v
 /* Changement d'enfant : le carnet quitté descend, le nouveau monte. */
 html[data-vt='child']::view-transition-old(root) { animation: vt-sink 260ms var(--ease-in-out) both; }
 html[data-vt='child']::view-transition-new(root) { animation: vt-lift 560ms var(--ease-out) 90ms backwards; }
+/* Glisser d'un enfant à l'autre sur l'accueil : le carnet suit le doigt. */
+html[data-vt='swipe-next']::view-transition-old(root) { animation: vt-tab-out-left 280ms var(--ease-in-out) both; }
+html[data-vt='swipe-next']::view-transition-new(root) { animation: vt-from-right 460ms var(--ease-out) both; }
+html[data-vt='swipe-prev']::view-transition-old(root) { animation: vt-tab-out-right 280ms var(--ease-in-out) both; }
+html[data-vt='swipe-prev']::view-transition-new(root) { animation: vt-from-left 460ms var(--ease-out) both; }
 
 /* Pastille de l'enfant qui voyage d'un écran à l'autre. */
 ::view-transition-group(child-avatar) { animation-duration: 560ms; animation-timing-function: var(--ease-spring); }

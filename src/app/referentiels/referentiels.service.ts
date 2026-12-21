@@ -2,7 +2,7 @@ import { Injectable } from '@angular/core';
 import { ReferentielsService } from '../features/contracts';
 import { ChildProfile } from '../core/model';
 import { STANDARDS_MAX_DAYS, ageInTableUnit } from './growth';
-import { ExamSchedule, GrowthIndicator, GrowthTable, ReferentialMeta, VaccineCalendar } from './types';
+import { ExamSchedule, GrowthIndicator, GrowthTable, PregnancySchedule, ReferentialMeta, VaccineCalendar } from './types';
 
 const NOM_INDICATEUR: Record<GrowthIndicator, string> = {
   weight: 'poids',
@@ -70,10 +70,15 @@ export class HttpReferentielsService extends ReferentielsService {
     return this.charger<ExamSchedule>('examens-obligatoires');
   }
 
+  pregnancySchedule(): Promise<PregnancySchedule> {
+    return this.charger<PregnancySchedule>('suivi-grossesse');
+  }
+
   async allMeta(): Promise<ReferentialMeta[]> {
     const metas: Promise<ReferentialMeta | null>[] = [
       this.vaccineCalendar().then((c) => c.meta, () => null),
       this.examSchedule().then((e) => e.meta, () => null),
+      this.pregnancySchedule().then((p) => p.meta, () => null),
     ];
     for (const indicator of INDICATEURS) for (const sex of SEXES)
       for (const tranche of ['0-5', '5-19'] as const)

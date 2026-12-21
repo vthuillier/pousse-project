@@ -1,5 +1,6 @@
 // Synchronisation du carnet de l'enfant affiché : connexion à Google Drive, état, espace de stockage,
 // invitation de l'autre parent (partage du dossier + QR code de la clé), arrêt sur ce téléphone.
+import { CompagnonComponent } from '../../shared/compagnon';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { AlertTriangle, Check, Cloud, CloudOff, QrCode, RefreshCw, Share2 } from 'lucide';
@@ -62,7 +63,7 @@ const TEXTES = {
 
 @Component({
   selector: 'app-synchro-page',
-  imports: [PageHeaderComponent, IconComponent, RouterLink, ConfirmSheetComponent],
+  imports: [PageHeaderComponent, IconComponent, RouterLink, ConfirmSheetComponent, CompagnonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav rise">
@@ -135,7 +136,7 @@ const TEXTES = {
         <button type="button" class="btn block outline danger-text" (click)="confirmStop.set(true)">{{ T.arreter }}</button>
       } @else if (sync.available) {
         <section class="card intro" aria-labelledby="in-t">
-          <span class="icon-badge growth big"><app-icon [icon]="Cloud" /></span>
+          <app-compagnon class="intro-art" pose="nuage" [width]="150" />
           <h2 id="in-t">{{ T.introTitre }}</h2>
           <ul>
             @for (l of T.intro; track l) { <li>{{ l }}</li> }
@@ -166,6 +167,7 @@ const TEXTES = {
     .step .input { width: 100%; }
     .qr { align-self: center; width: 260px; height: 260px; border-radius: 16px; background: #fff; padding: 8px; border: 1px solid var(--border-soft); animation: pop 520ms var(--ease-spring) backwards; }
     .step .btn.small:last-child { align-self: stretch; }
+    .intro-art { align-self: center; }
     .intro { display: flex; flex-direction: column; align-items: flex-start; gap: var(--s-md); }
     .intro ul { margin: 0; padding-left: 1.1em; display: flex; flex-direction: column; gap: 6px; color: var(--ink-muted); }
     .icon-badge.big { width: 56px; height: 56px; font-size: 28px; border-radius: 18px; }

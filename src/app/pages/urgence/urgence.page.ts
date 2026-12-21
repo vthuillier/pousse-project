@@ -1,3 +1,4 @@
+import { CompagnonComponent } from '../../shared/compagnon';
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { HeartPulse, Printer, Share2, TriangleAlert } from 'lucide';
 import { CarnetService } from '../../core/services';
@@ -29,13 +30,18 @@ const TEXTES = {
 
 @Component({
   selector: 'app-urgence-page',
-  imports: [IconComponent, PageHeaderComponent],
+  imports: [CompagnonComponent, IconComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav">
       <app-page-header [title]="T.titre" backFallback="/sante" />
 
-      @if (child(); as c) {
+      @if (child()?.expected) {
+        <div class="empty-state">
+          <app-compagnon pose="endormi" [width]="170" />
+          <p>La fiche d’urgence de l’enfant sera disponible après sa naissance.</p>
+        </div>
+      } @else if (child(); as c) {
         <section class="sheet-preview" aria-label="Aperçu de la fiche">
           <div class="band">
             <div>

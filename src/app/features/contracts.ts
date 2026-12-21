@@ -3,7 +3,7 @@
 // ces classes abstraites.
 import { Signal } from '@angular/core';
 import { ChildProfile, Upcoming } from '../core/model';
-import { ExamSchedule, GrowthIndicator, GrowthTable, ReferentialMeta, VaccineCalendar } from '../referentiels/types';
+import { ExamSchedule, GrowthIndicator, GrowthTable, PregnancySchedule, ReferentialMeta, VaccineCalendar } from '../referentiels/types';
 
 /** Chargement des référentiels embarqués (propriétaire : référentiels). */
 export abstract class ReferentielsService {
@@ -13,6 +13,7 @@ export abstract class ReferentielsService {
   abstract growthTables(indicator: GrowthIndicator, sex: ChildProfile['sex']): Promise<GrowthTable[]>;
   abstract vaccineCalendar(): Promise<VaccineCalendar>;
   abstract examSchedule(): Promise<ExamSchedule>;
+  abstract pregnancySchedule(): Promise<PregnancySchedule>;
   /** Métadonnées de tous les référentiels, pour l'écran « À propos des données ». */
   abstract allMeta(): Promise<ReferentialMeta[]>;
 }

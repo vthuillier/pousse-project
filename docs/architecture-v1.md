@@ -76,6 +76,12 @@ Chaque enveloppe : XChaCha20-Poly1305, nonce aléatoire de 24 octets, identifian
 - Saisie d'une mesure en ~10 secondes : valeurs par défaut « Aujourd'hui » et « Moi », clavier numérique.
 - Mouvement (`src/app/shared/motion.ts`, section « Mouvement » de `src/styles.css`) : écran d'ouverture en HTML/CSS dans `src/index.html` ; transitions entre écrans par les View Transitions du routeur, dont le sens (avant, retour, onglet, ouverture du carnet, changement d'enfant) est posé sur `html[data-vt]` ; entrée en cascade avec la classe `rise` ; la pastille de l'enfant (`view-transition-name: child-avatar`) voyage entre l'écran de bienvenue, le menu des enfants et l'en-tête de l'accueil. Tout est coupé si le téléphone demande moins d'animations.
 
+## Compagnon et grossesse
+
+- Compagnon : un petit kangourou (`src/app/shared/compagnon.ts`, images `public/compagnon/<pose>.webp`). Poses : coucou, endormi, fete, photo, attente, lecture, croissance, calendrier, nuage, partage. Il accueille (écran d'ouverture, mot du jour sur l'accueil, choix de l'enfant), habille les écrans vides et fête les arrivées. Il ne commente jamais une mesure ni une donnée de santé. Images générées en local (Atelier), détourées, puis compressées en WebP.
+- Plusieurs enfants : après le déverrouillage, l'écran `choisir` demande lequel ouvrir ; sur l'accueil, un glissement horizontal (événements tactiles) passe d'un enfant à l'autre.
+- Bébé attendu : `ChildProfile.expected` (voir `docs/format-v1.md`). L'accueil montre le mois de grossesse et l'avancement jusqu'à la date prévue ; `pages/grossesse` place les étapes du référentiel `suivi-grossesse` sur les dates de la famille (mois civils depuis le début de grossesse) ; `pages/naissance` transforme le carnet en carnet d'enfant. Avant la naissance, croissance, vaccins, examens de l'enfant et fiche d'urgence sont masqués.
+
 ## Synchronisation
 
 - `sync/storage.ts` : interface `SyncStorage` (lister, lire, écrire, supprimer, quota) et `MemoryStorage` pour les tests. `sync/drive.ts` : Google Drive, scope `drive.file` seul, jeton obtenu par le plugin natif `DriveAuthPlugin` (Android).

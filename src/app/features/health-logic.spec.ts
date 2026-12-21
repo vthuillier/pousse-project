@@ -1,9 +1,9 @@
 import { describe, expect, it } from 'vitest';
 import { Entry } from '../core/model';
-import { ExamSchedule, ReferentialMeta, VaccineCalendar } from '../referentiels/types';
+import { ExamSchedule, PregnancySchedule, ReferentialMeta, VaccineCalendar } from '../referentiels/types';
 import {
   addMonths, ageInMonths, appointmentBody, computeUpcoming, examViews, formatDateLong, formatTime, planNotifications, stableId,
-  vaccineSteps, vaccineSummary,
+  pregnancyMonth, pregnancyProgress, pregnancyViews, vaccineSteps, vaccineSummary,
 } from './health-logic';
 
 const meta = (status: ReferentialMeta['status'] = 'relu'): ReferentialMeta => ({
@@ -154,5 +154,51 @@ describe('rappels', () => {
     expect(stableId('appt:1')).not.toBe(stableId('appt:2'));
     const id = stableId('vax:s11');
     expect(Number.isInteger(id) && id > 0 && id <= 2147483647).toBe(true);
+  });
+});
+
+describe('grossesse', () => {
+  const schedule: PregnancySchedule = {
+    meta: meta(),
+    steps: [
+      { id: 'g1', label: '1re consultation', fromMonth: 1, toMonth: 3, whenLabel: 'Avant la fin du 3e mois', details: [], mandatory: true },
+      { id: 'g2', label: '2e consultation', fromMonth: 4, toMonth: 4, whenLabel: '4e mois', details: [], mandatory: true },
+      { id: 'g3', label: '3e consultation', fromMonth: 5, toMonth: 5, whenLabel: '5e mois', details: [], mandatory: true },
+    ],
+  };
+  const start = '2026-10-15';
+
+  it('compte les mois de grossesse en mois civils depuis le début', () => {
+    expect(pregnancyMonth(start, '2026-10-15')).toBe(1);
+    expect(pregnancyMonth(start, '2027-01-14')).toBe(3);
+    expect(pregnancyMonth(start, '2027-01-15')).toBe(4);
+  });
+
+  it('borne l’avancement entre 0 et 1', () => {
+    expect(pregnancyProgress(start, '2027-07-15', '2026-01-01')).toBe(0);
+    expect(pregnancyProgress(start, '2027-07-15', '2027-09-01')).toBe(1);
+    expect(pregnancyProgress(start, '2027-07-15', '2027-02-28')).toBeCloseTo(136 / 273, 5);
+  });
+
+  it('place chaque étape sur ses mois et repère l’étape faite', () => {
+    const done = entry({ type: 'exam', occurredAt: '2026-12-01', payload: { examId: 'g1', title: '1re consultation' } });
+    const v = pregnancyViews(schedule, start, [done], '2027-01-20');
+    expect(v.map((x) => [x.step.id, x.from, x.to, x.status])).toEqual([
+      ['g1', '2026-10-15', '2027-01-14', 'done'],
+      ['g2', '2027-01-15', '2027-02-14', 'now'],
+      ['g3', '2027-02-15', '2027-03-14', 'upcoming'],
+    ]);
+    expect(v[0].doneOn).toBe('2026-12-01');
+  });
+
+  it('remplace vaccins et examens de l’enfant par les étapes de grossesse', () => {
+    const up = computeUpcoming({
+      birthDate: '2027-07-15', entries: [], calendar, exams, today: '2027-01-20', nowLocal: '2027-01-20T10:00',
+      pregnancy: { start, schedule },
+    });
+    expect(up.map((u) => [u.kind, u.refId, u.date, u.until])).toEqual([
+      ['pregnancy-step', 'g2', '2027-01-20', '2027-02-14'],
+      ['pregnancy-step', 'g3', '2027-02-15', undefined],
+    ]);
   });
 });

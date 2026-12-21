@@ -23,6 +23,8 @@
     }
     #splash .art { position: relative; transition: transform .52s cubic-bezier(.4, 0, .2, 1); }
     #splash svg { display: block; overflow: visible; }
+    /* Le compagnon arrive en deux petits bonds et se pose à côté de la pousse. */
+    #splash .kang { position: absolute; left: 84px; bottom: -6px; width: 92px; height: auto; transform-origin: 50% 100%; animation: sp-hop .9s cubic-bezier(.3, .7, .4, 1) .8s both; }
     #splash .soil { fill: #13877c; opacity: .16; transform-origin: 48px 88px; animation: sp-soil .5s cubic-bezier(.22, 1, .36, 1) both; }
     #splash .stem {
       fill: none; stroke: #13877c; stroke-width: 7; stroke-linecap: round;
@@ -48,6 +50,15 @@
     #splash.out .art { transform: translateY(-18px) scale(.92); }
     #splash.out .word { transform: translateY(-10px); opacity: 0; }
 
+    @keyframes sp-hop {
+      0% { opacity: 0; transform: translate(150px, 0) scale(.9); }
+      12% { opacity: 1; }
+      30% { transform: translate(95px, -38px); }
+      48% { transform: translate(48px, 0) scale(1.06, .9); }
+      70% { transform: translate(14px, -22px); }
+      88% { transform: translate(0, 0) scale(1.05, .92); }
+      100% { transform: none; }
+    }
     @keyframes sp-halo { from { transform: scale(.5); opacity: 0; } }
     @keyframes sp-breathe { to { transform: scale(1.08); } }
     @keyframes sp-soil { from { transform: scaleX(0); } }
@@ -80,6 +91,7 @@
         <path class="leaf l" d="M48 56C48 36 36 24 14 24c0 22 12 32 34 32z" />
         <path class="leaf r" d="M48 46C48 26 60 10 84 10c0 24-12 36-36 36z" />
       </svg>
+      <img class="kang" src="compagnon/coucou.webp" alt="" />
     </div>
     <div class="word">Pousse</div>
   </div>

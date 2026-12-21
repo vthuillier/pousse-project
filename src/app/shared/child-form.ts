@@ -2,9 +2,12 @@
 // Usage : <app-child-form [initial]="child | null" [extended]="true" submitLabel="Enregistrer" [busy]="b" (submitted)="save($event)" />
 //  - `extended` ajoute groupe sanguin, médecin traitant, contacts d'urgence, notes d'urgence.
 //  - émet ChildFormResult : champs du profil + `photo` (Blob choisi, à chiffrer par l'appelant) ou `removePhoto`.
+//  - `allowExpected` propose « On l'attend » (bébé à naître) ; `mode="born"` force la saisie de la naissance
+//    d'un bébé attendu (écran « Bébé est né »).
 import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject, input, output, signal, untracked } from '@angular/core';
 import { Camera, ImagePlus, Plus, Trash2, X } from 'lucide';
-import type { ChildProfile, Contact, Sex } from '../core/model';
+import type { ChildProfile, Contact, ExpectedBirth, Sex } from '../core/model';
+import { addMonths } from '../features/health-logic';
 import { todayIso } from './format';
 import { IconComponent } from './icon';
 import { MediaImgComponent } from './media-img';
@@ -21,6 +24,8 @@ export interface ChildFormResult {
   emergencyNotes?: string;
   photo?: Blob;
   removePhoto?: boolean;
+  /** Présent si l'enfant est attendu. */
+  expected?: ExpectedBirth;
 }
 
 const TEXTES = {
@@ -31,6 +36,21 @@ const TEXTES = {
   galerie: 'Galerie',
   retirer: 'Retirer la photo',
   prenom: 'Prénom',
+  prenomAttendu: 'Prénom (facultatif)',
+  prenomAttenduAide: 'Pas encore choisi ? Laissez vide : on l’appellera « Bébé », modifiable plus tard.',
+  prenomParDefaut: 'Bébé',
+  statut: 'L’enfant',
+  dejaNe: 'Est né(e)',
+  attendu: 'Est attendu(e)',
+  debut: 'Début de grossesse',
+  debutAide: 'La date indiquée par le médecin ou la sage-femme (sur la déclaration de grossesse).',
+  terme: 'Date prévue d’accouchement',
+  termeDpaAide: 'Celle donnée par le médecin ou la sage-femme. L’app ne la calcule pas.',
+  sexeAttendu: 'Fille ou garçon ?',
+  surprise: 'On ne sait pas',
+  sexeAttenduAide: 'Modifiable à tout moment. Sert seulement aux courbes, après la naissance.',
+  errDebut: 'Indiquez une date de début de grossesse des 10 derniers mois.',
+  errDpa: 'Indiquez une date prévue après le début de grossesse (au plus 10 mois après).',
   naissance: 'Date de naissance',
   courbes: 'Courbes de croissance',
   fille: 'Fille',
@@ -40,7 +60,7 @@ const TEXTES = {
   aTerme: 'À terme',
   premature: 'Prématuré(e)',
   termeAide: 'Né avant 37 semaines ? Choisissez Prématuré(e) : les courbes tiendront compte de l’âge corrigé.',
-  terme: 'Terme de naissance',
+  termeNaissance: 'Terme de naissance',
   termeChoisir: 'Choisir…',
   semaines: (n: number) => `${n} semaines`,
   errPrenom: 'Indiquez un prénom.',
@@ -93,12 +113,46 @@ const WEEKS = Array.from({ length: 20 }, (_, i) => 22 + i);
         </div>
       </div>
 
+      @if (allowExpected() && mode() === 'auto') {
+        <div class="field">
+          <span class="field-label" id="c-statut">{{ T.statut }}</span>
+          <div class="seg2" role="group" aria-labelledby="c-statut">
+            <button type="button" class="choice" [attr.aria-pressed]="!expecting()" (click)="expecting.set(false)">{{ T.dejaNe }}</button>
+            <button type="button" class="choice expect" [attr.aria-pressed]="expecting()" (click)="expecting.set(true)">{{ T.attendu }}</button>
+          </div>
+        </div>
+      }
+
       <div class="field">
-        <label for="c-prenom">{{ T.prenom }}</label>
+        <label for="c-prenom">{{ expecting() ? T.prenomAttendu : T.prenom }}</label>
         <input id="c-prenom" class="input" type="text" autocomplete="given-name" autocapitalize="words" [value]="firstName()" (input)="firstName.set($any($event.target).value)" [attr.aria-invalid]="errors()['firstName'] ? 'true' : null" />
+        @if (expecting()) { <p class="small muted">{{ T.prenomAttenduAide }}</p> }
         @if (errors()['firstName']) { <p class="err small" role="alert">{{ errors()['firstName'] }}</p> }
       </div>
 
+      @if (expecting()) {
+        <div class="field">
+          <label for="c-debut">{{ T.debut }}</label>
+          <input id="c-debut" class="input" type="date" [max]="today" [value]="pregnancyStart()" (input)="pregnancyStart.set($any($event.target).value)" [attr.aria-invalid]="errors()['start'] ? 'true' : null" />
+          <p class="small muted">{{ T.debutAide }}</p>
+          @if (errors()['start']) { <p class="err small" role="alert">{{ errors()['start'] }}</p> }
+        </div>
+        <div class="field">
+          <label for="c-dpa">{{ T.terme }}</label>
+          <input id="c-dpa" class="input" type="date" [value]="dueDate()" (input)="dueDate.set($any($event.target).value)" [attr.aria-invalid]="errors()['due'] ? 'true' : null" />
+          <p class="small muted">{{ T.termeDpaAide }}</p>
+          @if (errors()['due']) { <p class="err small" role="alert">{{ errors()['due'] }}</p> }
+        </div>
+        <div class="field">
+          <span class="field-label" id="c-sexe-a">{{ T.sexeAttendu }}</span>
+          <div class="seg3" role="group" aria-labelledby="c-sexe-a">
+            <button type="button" class="choice" [attr.aria-pressed]="sex() === 'female'" (click)="sex.set('female')">{{ T.fille }}</button>
+            <button type="button" class="choice" [attr.aria-pressed]="sex() === 'male'" (click)="sex.set('male')">{{ T.garcon }}</button>
+            <button type="button" class="choice" [attr.aria-pressed]="sex() === null" (click)="sex.set(null)">{{ T.surprise }}</button>
+          </div>
+          <p class="small muted">{{ T.sexeAttenduAide }}</p>
+        </div>
+      } @else {
       <div class="field">
         <label for="c-naissance">{{ T.naissance }}</label>
         <input id="c-naissance" class="input" type="date" [max]="today" min="1990-01-01" [value]="birthDate()" (input)="birthDate.set($any($event.target).value)" [attr.aria-invalid]="errors()['birthDate'] ? 'true' : null" />
@@ -122,7 +176,7 @@ const WEEKS = Array.from({ length: 20 }, (_, i) => 22 + i);
           <button type="button" class="choice" [attr.aria-pressed]="premature()" (click)="premature.set(true)">{{ T.premature }}</button>
         </div>
         @if (premature()) {
-          <label for="c-sa" class="field-label">{{ T.terme }}</label>
+          <label for="c-sa" class="field-label">{{ T.termeNaissance }}</label>
           <select id="c-sa" class="input" [value]="weeks()" (change)="weeks.set($any($event.target).value)">
             <option value="" [selected]="weeks() === ''">{{ T.termeChoisir }}</option>
             @for (w of WEEKS; track w) { <option [value]="w" [selected]="weeks() === '' + w">{{ T.semaines(w) }}</option> }
@@ -131,8 +185,9 @@ const WEEKS = Array.from({ length: 20 }, (_, i) => 22 + i);
         }
         <p class="small muted">{{ T.termeAide }}</p>
       </div>
+      }
 
-      @if (extended()) {
+      @if (extended() && !expecting()) {
         <h2>{{ T.urgenceTitre }}</h2>
         <p class="small muted">{{ T.urgenceAide }}</p>
         <div class="field">
@@ -178,6 +233,9 @@ const WEEKS = Array.from({ length: 20 }, (_, i) => 22 + i);
     .photo-actions { display: flex; flex-direction: column; gap: 2px; }
     .photo-actions .chips { margin-top: var(--s-sm); }
     .seg2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-md); }
+    .seg3 { display: grid; grid-template-columns: 1fr 1fr 1fr; gap: var(--s-sm); }
+    .seg3 .choice { font-size: 15px; padding: 0 4px; }
+    .choice.expect[aria-pressed='true'] { background: var(--memory-tint); border-color: var(--memory); color: var(--memory-on-tint); }
     .choice { min-height: 52px; border-radius: var(--r-button); border: 1.5px solid var(--border); background: var(--surface); font-weight: 800; font-size: 16px; cursor: pointer; }
     .choice[aria-pressed='true'] { background: var(--growth-tint); border-color: var(--growth); color: var(--growth-on-tint); }
     .err { color: var(--health-text); font-weight: 700; }
@@ -199,10 +257,15 @@ export class ChildFormComponent {
 
   readonly initial = input<ChildProfile | null>(null);
   readonly extended = input(false);
+  readonly allowExpected = input(false);
+  readonly mode = input<'auto' | 'born'>('auto');
   readonly submitLabel = input('Enregistrer');
   readonly busy = input(false);
   readonly submitted = output<ChildFormResult>();
 
+  protected readonly expecting = signal(false);
+  protected readonly pregnancyStart = signal('');
+  protected readonly dueDate = signal('');
   protected readonly firstName = signal('');
   protected readonly birthDate = signal('');
   protected readonly sex = signal<Sex | null>(null);
@@ -226,9 +289,13 @@ export class ChildFormComponent {
       const c = this.initial();
       untracked(() => {
         if (!c) return;
+        const born = this.mode() === 'born';
         this.firstName.set(c.firstName);
-        this.birthDate.set(c.birthDate);
-        this.sex.set(c.sex);
+        this.expecting.set(!!c.expected && !born);
+        this.pregnancyStart.set(c.expected?.pregnancyStart ?? '');
+        this.dueDate.set(c.expected?.dueDate ?? '');
+        this.birthDate.set(c.expected ? (born ? todayIso() : '') : c.birthDate);
+        this.sex.set(c.expected && !c.expected.sexKnown ? null : c.sex);
         this.premature.set(c.gestationalWeeks !== 40);
         this.weeks.set(c.gestationalWeeks !== 40 ? String(c.gestationalWeeks) : '');
         this.bloodGroup.set(c.bloodGroup ?? '');
@@ -276,6 +343,7 @@ export class ChildFormComponent {
   protected submit(): void {
     if (this.busy()) return;
     const errs: Record<string, string> = {};
+    if (this.expecting()) return this.submitExpected();
     const name = this.firstName().trim();
     if (!name) errs['firstName'] = TEXTES.errPrenom;
     const bd = this.birthDate();
@@ -307,6 +375,31 @@ export class ChildFormComponent {
       result.doctor = dname || dphone ? { name: dname, phone: dphone } : undefined;
       result.emergencyNotes = opt(this.notes());
     }
+    const blob = this.photoBlob();
+    if (blob) result.photo = blob;
+    if (this.removePhoto) result.removePhoto = true;
+    this.submitted.emit(result);
+  }
+
+  private submitExpected(): void {
+    const errs: Record<string, string> = {};
+    const today = todayIso();
+    const start = this.pregnancyStart();
+    const due = this.dueDate();
+    if (!start || start > today || start < addMonths(today, -10)) errs['start'] = TEXTES.errDebut;
+    if (!due || (start && (due <= start || due > addMonths(start, 10)))) errs['due'] = TEXTES.errDpa;
+    this.errors.set(errs);
+    if (Object.keys(errs).length) return;
+    const sex = this.sex();
+    const result: ChildFormResult = {
+      firstName: this.firstName().trim() || TEXTES.prenomParDefaut,
+      birthDate: due,
+      // Sans signification tant que sexKnown est faux (voir ExpectedBirth).
+      sex: sex ?? 'female',
+      gestationalWeeks: 40,
+      emergencyContacts: [],
+      expected: { pregnancyStart: start, dueDate: due, sexKnown: sex !== null },
+    };
     const blob = this.photoBlob();
     if (blob) result.photo = blob;
     if (this.removePhoto) result.removePhoto = true;

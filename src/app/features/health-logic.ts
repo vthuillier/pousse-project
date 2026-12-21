@@ -2,7 +2,7 @@
 // Sans dépendance Angular, pour être testée directement. Les âges utilisés ici sont toujours
 // les âges RÉELS (vaccins, examens) ; l'âge corrigé ne sert qu'aux courbes de croissance.
 import { AppointmentPayload, ContentType, Entry, Upcoming } from '../core/model';
-import { ExamSchedule, ExamStep, VaccineCalendar, VaccineStep } from '../referentiels/types';
+import { ExamSchedule, ExamStep, PregnancySchedule, PregnancyStep, VaccineCalendar, VaccineStep } from '../referentiels/types';
 
 // --- Dates (locales, format ISO AAAA-MM-JJ) ---------------------------------
 
@@ -162,6 +162,49 @@ export function examViews(schedule: ExamSchedule, birthDate: string, entries: En
     });
 }
 
+// --- Grossesse -------------------------------------------------------------------
+
+/** Mois de grossesse en cours (1 = premier mois), en mois civils depuis la date de début. */
+export function pregnancyMonth(pregnancyStart: string, today: string): number {
+  return ageInMonths(pregnancyStart, today) + 1;
+}
+
+/** Part du temps écoulé entre le début de grossesse et la date prévue, entre 0 et 1. */
+export function pregnancyProgress(pregnancyStart: string, dueDate: string, today: string): number {
+  const total = daysBetween(pregnancyStart, dueDate);
+  if (total <= 0) return 1;
+  return Math.min(1, Math.max(0, daysBetween(pregnancyStart, today) / total));
+}
+
+/** done = marqué fait ; now = période en cours ; upcoming = plus tard ; past = période passée sans être marqué. */
+export type PregnancyStatus = 'done' | 'now' | 'upcoming' | 'past';
+
+export interface PregnancyStepView {
+  step: PregnancyStep;
+  /** Premier jour de la période (début du mois `fromMonth`). */
+  from: string;
+  /** Dernier jour de la période (veille du mois suivant `toMonth`). */
+  to: string;
+  status: PregnancyStatus;
+  doneOn?: string;
+  entryId?: string;
+}
+
+export function pregnancyViews(schedule: PregnancySchedule, pregnancyStart: string, entries: Entry[], today: string): PregnancyStepView[] {
+  const exams = entries.filter((e): e is Entry<'exam'> => e.type === 'exam');
+  return [...schedule.steps]
+    .sort((a, b) => a.fromMonth - b.fromMonth || a.toMonth - b.toMonth)
+    .map((step) => {
+      const from = addMonths(pregnancyStart, step.fromMonth - 1);
+      const to = addDays(addMonths(pregnancyStart, step.toMonth), -1);
+      const linked = exams.filter((e) => e.payload.examId === step.id).sort((a, b) => a.occurredAt.localeCompare(b.occurredAt));
+      const last = linked.at(-1);
+      if (last) return { step, from, to, status: 'done' as const, doneOn: last.occurredAt, entryId: last.id };
+      const status: PregnancyStatus = to < today ? 'past' : from <= today ? 'now' : 'upcoming';
+      return { step, from, to, status };
+    });
+}
+
 // --- Échéances à venir -----------------------------------------------------------
 
 export interface UpcomingInput {
@@ -169,6 +212,8 @@ export interface UpcomingInput {
   entries: Entry[];
   calendar: VaccineCalendar | null;
   exams: ExamSchedule | null;
+  /** Bébé attendu : les étapes de grossesse remplacent vaccins et examens de l'enfant. */
+  pregnancy?: { start: string; schedule: PregnancySchedule | null } | null;
   /** AAAA-MM-JJ */
   today: string;
   /** 'AAAA-MM-JJTHH:mm' */
@@ -188,6 +233,26 @@ export function computeUpcoming(input: UpcomingInput): Upcoming[] {
     const dt = p.dateTime || `${e.occurredAt}T00:00`;
     if (dt < input.nowLocal) continue;
     out.push({ id: `appt:${e.id}`, kind: 'appointment', title: p.title, date: dt, refId: e.id });
+  }
+
+  if (input.pregnancy) {
+    const { start, schedule } = input.pregnancy;
+    if (schedule && schedule.meta.status !== 'manquant') {
+      pregnancyViews(schedule, start, input.entries, input.today)
+        .filter((v) => v.status === 'now' || v.status === 'upcoming')
+        .slice(0, max)
+        .forEach((v) =>
+          out.push({
+            id: `preg:${v.step.id}`,
+            kind: 'pregnancy-step',
+            title: v.step.label,
+            date: v.status === 'now' ? input.today : v.from,
+            until: v.status === 'now' ? v.to : undefined,
+            refId: v.step.id,
+          }),
+        );
+    }
+    return out.sort((a, b) => a.date.localeCompare(b.date));
   }
 
   if (input.calendar && input.calendar.meta.status !== 'manquant') {

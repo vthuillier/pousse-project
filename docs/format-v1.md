@@ -70,6 +70,8 @@ Produite par « Exporter » : un fichier par enfant, `*.json`. **Elle contient l
 ```
 
 - `events` contient aussi les corrections et les suppressions : appliquer le calcul du §1 pour obtenir la vue.
+- **Bébé attendu** : `child.expected = { "pregnancyStart": "AAAA-MM-JJ", "dueDate": "AAAA-MM-JJ", "sexKnown": true|false }`. Tant que ce champ existe, l'enfant n'est pas né : `birthDate` vaut la date prévue d'accouchement, `gestationalWeeks` vaut 40 sans signification, et `sex` n'a de sens que si `sexKnown` est vrai. Les deux dates sont celles données par le médecin ou la sage-femme ; l'app ne les calcule pas. À la naissance, le champ disparaît et `birthDate`, `sex`, `gestationalWeeks` prennent leurs vraies valeurs.
+- Les étapes du suivi de grossesse marquées faites sont des événements `exam` dont `payload.examId` est l'identifiant d'étape du référentiel `suivi-grossesse` (`g01-…` à `g08-…`).
 - `media[].dataBase64` : octets du fichier (base64 standard), l'original recompressé (JPEG, 2048 px au plus). Les `mediaIds` des événements renvoient à `media[].id`.
 - `missingMediaIds` : médias cités mais introuvables (détruits ou absents).
 

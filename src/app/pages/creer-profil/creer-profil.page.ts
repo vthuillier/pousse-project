@@ -5,7 +5,7 @@ import { Router, RouterLink } from '@angular/router';
 import { CarnetService } from '../../core/services';
 import { ChildAvatarComponent } from '../../shared/child-avatar';
 import { ChildFormComponent, ChildFormResult } from '../../shared/child-form';
-import { IllustrationComponent } from '../../shared/illustration';
+import { CompagnonComponent } from '../../shared/compagnon';
 import { PageHeaderComponent } from '../../shared/page-header';
 
 const TEXTES = {
@@ -18,6 +18,8 @@ const TEXTES = {
   erreur: 'Impossible d’enregistrer le profil. Réessayez.',
   bienvenue: (prenom: string) => `Bienvenue, ${prenom} !`,
   pret: 'Son carnet est prêt. Il grandira avec lui.',
+  attendu: (prenom: string) => `On t’attend, ${prenom} !`,
+  pretAttendu: 'Son carnet commence dès maintenant : rendez-vous du suivi, échographies, premiers souvenirs.',
   ouvrir: 'Ouvrir le carnet',
   dejaPartage: 'L’autre parent utilise déjà Pousse ?',
   rejoindre: 'Rejoindre son carnet',
@@ -28,7 +30,7 @@ const CELEBRATION_MS = 2600;
 
 @Component({
   selector: 'app-creer-profil-page',
-  imports: [ChildFormComponent, PageHeaderComponent, ChildAvatarComponent, IllustrationComponent, RouterLink],
+  imports: [ChildFormComponent, PageHeaderComponent, ChildAvatarComponent, CompagnonComponent, RouterLink],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav rise">
@@ -43,7 +45,7 @@ const CELEBRATION_MS = 2600;
       }
       <p class="muted">{{ T.aide }}</p>
       @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
-      <app-child-form [submitLabel]="another() ? T.ajouter : T.creer('')" [busy]="busy()" (submitted)="save($event)" />
+      <app-child-form [allowExpected]="true" [submitLabel]="another() ? T.ajouter : T.creer('')" [busy]="busy()" (submitted)="save($event)" />
       <p class="join small muted">{{ T.dejaPartage }} <a routerLink="/rejoindre">{{ T.rejoindre }}</a></p>
     </main>
 
@@ -51,10 +53,10 @@ const CELEBRATION_MS = 2600;
       <div class="celebrate" role="status" aria-live="polite">
         <span class="spark s1"></span><span class="spark s2"></span><span class="spark s3"></span>
         <span class="spark s4"></span><span class="spark s5"></span><span class="spark s6"></span>
-        <div class="art"><app-illustration name="nouveau-carnet" [width]="300" /></div>
+        <div class="art"><app-compagnon [pose]="c.expected ? 'attente' : 'fete'" [width]="200" [enter]="false" /></div>
         <app-child-avatar class="cel-avatar" [child]="c" [size]="96" />
-        <h1>{{ T.bienvenue(c.firstName) }}</h1>
-        <p class="muted">{{ T.pret }}</p>
+        <h1>{{ c.expected ? T.attendu(c.firstName) : T.bienvenue(c.firstName) }}</h1>
+        <p class="muted">{{ c.expected ? T.pretAttendu : T.pret }}</p>
         <button type="button" class="btn" (click)="open()">{{ T.ouvrir }}</button>
       </div>
     }
@@ -76,11 +78,10 @@ const CELEBRATION_MS = 2600;
       animation: fade-in 360ms var(--ease-out) both;
     }
     .celebrate .art {
-      display: block; margin-bottom: -40px;
-      mask-image: radial-gradient(closest-side, #000 70%, transparent);
+      display: block; margin-bottom: -18px;
       animation: grow 900ms var(--ease-spring) 80ms backwards, float 4.5s ease-in-out 1.1s infinite alternate;
     }
-    .celebrate .art app-illustration { display: block; }
+    .celebrate .art app-compagnon { display: block; }
     .cel-avatar { position: relative; border: 4px solid var(--surface); box-shadow: 0 10px 30px rgb(19 135 124 / 22%); animation: pop 640ms var(--ease-spring) 420ms backwards; }
     .celebrate h1 { font-size: var(--fs-display); margin-top: var(--s-sm); animation: rise 640ms var(--ease-out) 560ms backwards; }
     .celebrate p { max-width: 280px; font-size: 16px; animation: rise 640ms var(--ease-out) 660ms backwards; }
@@ -124,6 +125,7 @@ export class CreerProfilPage {
         sex: r.sex,
         gestationalWeeks: r.gestationalWeeks,
         emergencyContacts: [],
+        ...(r.expected ? { expected: r.expected } : {}),
       });
       if (r.photo) {
         const media = await this.carnet.addMedia(child.id, 'memories', r.photo);

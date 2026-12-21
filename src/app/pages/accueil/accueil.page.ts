@@ -1,14 +1,15 @@
 // Écran 4 : Accueil (version corrigée : sans pastille « Synchronisé » en v1).
 import { ApplicationRef, ChangeDetectionStrategy, Component, ElementRef, computed, inject, signal, viewChild } from '@angular/core';
 import { RouterLink } from '@angular/router';
-import { CalendarDays, ChevronDown, Pencil, Settings, Stethoscope, Syringe } from 'lucide';
+import { Baby, CalendarDays, ChevronDown, Pencil, Settings, Stethoscope, Syringe } from 'lucide';
 import type { Entry, Upcoming } from '../../core/model';
 import { CarnetService } from '../../core/services';
 import { UpcomingService } from '../../features/contracts';
 import { ChildAvatarComponent } from '../../shared/child-avatar';
-import { formatAge, formatDateTimeFr, formatDecimal, relativeFromToday } from '../../shared/format';
+import { childSubtitle, formatDateLongFr, formatDateTimeFr, formatDecimal, relativeFromToday, todayIso } from '../../shared/format';
+import { pregnancyProgress } from '../../features/health-logic';
+import { CompagnonComponent } from '../../shared/compagnon';
 import { IconComponent } from '../../shared/icon';
-import { IllustrationComponent } from '../../shared/illustration';
 import { Motion } from '../../shared/motion';
 import { SyncPhase, SyncService } from '../../sync/sync.service';
 import { SparklineComponent } from '../../shared/sparkline';
@@ -40,14 +41,29 @@ const TEXTES = {
   videTexte: 'Ajoutez une première mesure, une photo ou un souvenir : cela prend quelques secondes.',
   ajouter: 'Ajouter une entrée',
   evolution: 'évolution',
+  prevue: (date: string) => `Naissance prévue le ${date}`,
+  suivi: 'Voir le suivi',
+  estNe: 'Bébé est né !',
+  videAttenduTitre: 'Les premiers souvenirs',
+  videAttenduTexte: 'Une photo d’échographie, le ventre qui s’arrondit, un mot pour plus tard : tout a sa place ici.',
+  ajouterSouvenir: 'Ajouter un souvenir',
+  dici: (date: string) => `D’ici le ${date}`,
+  bonjour: () => (new Date().getHours() >= 18 ? 'Bonsoir !' : 'Bonjour !'),
+  accueilNe: (prenom: string) => `Qu’est-ce qu’on note pour ${prenom} aujourd’hui ?`,
+  accueilAttendu: (prenom: string) => `On prépare l’arrivée de ${prenom} ?`,
+  fermer: 'Fermer',
+  glisser: 'Glissez vers la gauche ou la droite pour changer d’enfant.',
 };
+
+/** Le compagnon ne dit bonjour qu'une fois par ouverture de l'app. */
+let greeted = false;
 
 @Component({
   selector: 'app-accueil-page',
-  imports: [RouterLink, IconComponent, ChildAvatarComponent, SparklineComponent, TimelineRowComponent, IllustrationComponent],
+  imports: [RouterLink, IconComponent, ChildAvatarComponent, SparklineComponent, TimelineRowComponent, CompagnonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
-    <main class="page rise">
+    <main class="page rise" (touchstart)="touchStart($event)" (touchend)="touchEnd($event)">
       @if (child(); as c) {
         <header class="head">
           <app-child-avatar #headAvatar class="head-avatar" [child]="c" [size]="56" />
@@ -59,7 +75,7 @@ const TEXTES = {
             } @else {
               <h1>{{ c.firstName }}</h1>
             }
-            <p class="muted small">{{ age() }} {{ T.aujourdhui }} ·
+            <p class="muted small">{{ age() }}{{ c.expected || age().includes(T.aujourdhui) ? '' : ' ' + T.aujourdhui }} ·
               @if (sync(); as s) {
                 <span class="sync" [class.warn]="problem()">{{ s.nearlyFull && s.phase === 'ok' ? T.presquePlein : T.synchro[s.phase] }}</span>
               } @else {
@@ -75,6 +91,13 @@ const TEXTES = {
             <span class="grow">{{ s.error ?? T.pleinTexte }}</span>
             <a class="btn small outline" routerLink="/synchro">{{ T.voir }}</a>
           </div>
+        }
+
+        @if (greeting()) {
+          <button type="button" class="greet" (click)="greeting.set(false)" [attr.aria-label]="T.fermer">
+            <app-compagnon pose="coucou" [width]="72" style="--compagnon-delay: 420ms" />
+            <span class="bubble"><strong>{{ T.bonjour() }}</strong> {{ c.expected ? T.accueilAttendu(c.firstName) : T.accueilNe(c.firstName) }}</span>
+          </button>
         }
 
         @if (menuOpen()) {
@@ -101,6 +124,26 @@ const TEXTES = {
           </section>
         }
 
+        @if (c.expected; as x) {
+          <section class="card preg" aria-labelledby="pg-t">
+            <div class="preg-top">
+              <app-compagnon class="preg-art" pose="attente" [width]="104" style="--compagnon-delay: 260ms" />
+              <div class="preg-txt">
+                <h2 id="pg-t">{{ age() }}</h2>
+                <p class="small">{{ T.prevue(longDate(x.dueDate)) }}</p>
+                <p class="small strong">{{ rel(x.dueDate) }}</p>
+              </div>
+            </div>
+            <div class="track" role="progressbar" aria-valuemin="0" aria-valuemax="100" [attr.aria-valuenow]="progress()" [attr.aria-label]="age()">
+              <span class="fill" [style.width.%]="progress()"></span>
+              <span class="seed" [style.left.%]="progress()"></span>
+            </div>
+            <div class="preg-actions">
+              <a class="btn small outline" routerLink="/grossesse">{{ T.suivi }}</a>
+              <a class="btn small" routerLink="/naissance"><app-icon [icon]="Baby" /> {{ T.estNe }}</a>
+            </div>
+          </section>
+        } @else {
         <div class="measures">
           <a class="card stat" routerLink="/croissance" [attr.aria-label]="T.taille + ' ' + (heightText() || T.pasDeMesure)">
             <span class="small muted label">{{ T.taille }}</span>
@@ -113,6 +156,7 @@ const TEXTES = {
             <span class="spark"><app-sparkline [values]="weights()" /></span>
           </a>
         </div>
+        }
 
         @if (recent().length) {
           <div class="fil-head">
@@ -124,10 +168,17 @@ const TEXTES = {
           </div>
         } @else {
           <section class="empty-state">
-            <app-illustration name="fil-vide" [width]="200" />
-            <h2>{{ T.videTitre(c.firstName) }}</h2>
-            <p>{{ T.videTexte }}</p>
-            <a class="btn" routerLink="/ajouter">{{ T.ajouter }}</a>
+            @if (c.expected) {
+              <app-compagnon pose="photo" [width]="170" />
+              <h2>{{ T.videAttenduTitre }}</h2>
+              <p>{{ T.videAttenduTexte }}</p>
+              <a class="btn" routerLink="/ajouter" [queryParams]="{ type: 'photo' }">{{ T.ajouterSouvenir }}</a>
+            } @else {
+              <app-compagnon pose="lecture" [width]="170" />
+              <h2>{{ T.videTitre(c.firstName) }}</h2>
+              <p>{{ T.videTexte }}</p>
+              <a class="btn" routerLink="/ajouter">{{ T.ajouter }}</a>
+            }
           </section>
         }
       }
@@ -173,11 +224,37 @@ const TEXTES = {
     .fil-head { display: flex; align-items: center; justify-content: space-between; margin-top: var(--s-sm); }
     .list { display: flex; flex-direction: column; gap: var(--s-md); }
     .empty-state .btn { margin-top: var(--s-sm); }
+
+    /* Mot d'accueil du compagnon */
+    .greet { display: flex; align-items: flex-end; gap: var(--s-sm); width: 100%; padding: 0; background: none; border: 0; text-align: left; cursor: pointer; color: inherit; font: inherit; }
+    .greet app-compagnon { flex: none; margin-bottom: -6px; }
+    .bubble { position: relative; flex: 1; background: var(--surface); border: 1px solid var(--border-soft); border-radius: 18px 18px 18px 6px; padding: 12px 14px; box-shadow: 0 6px 18px rgb(30 30 60 / 6%); font-size: var(--fs-small); line-height: 1.4; transform-origin: 0 100%; animation: bubble-in 520ms var(--ease-spring) 700ms backwards; }
+    .bubble strong { display: block; font-size: 15px; }
+    .greet.leaving { animation: greet-out 360ms var(--ease-in-out) forwards; }
+    @keyframes bubble-in { from { opacity: 0; transform: scale(0.6) translateY(8px); } }
+    @keyframes greet-out { to { opacity: 0; transform: translateY(-8px); } }
+
+    /* Grossesse */
+    .preg { background: linear-gradient(160deg, var(--memory-tint), var(--surface) 70%); border-color: transparent; display: flex; flex-direction: column; gap: var(--s-md); }
+    .preg-top { display: flex; align-items: center; gap: var(--s-md); }
+    .preg-art { flex: none; }
+    .preg-txt h2 { font-size: 19px; color: var(--memory-on-tint); }
+    .preg-txt p { margin: 2px 0 0; }
+    .strong { font-weight: 800; }
+    .track { position: relative; height: 10px; border-radius: 5px; background: rgb(255 255 255 / 80%); margin: 4px 6px; }
+    .fill { position: absolute; inset: 0 auto 0 0; border-radius: 5px; background: linear-gradient(90deg, #f7a8c8, var(--memory)); animation: fill-in 1.4s var(--ease-out) 300ms backwards; }
+    .seed { position: absolute; top: 50%; width: 20px; height: 20px; margin: -10px 0 0 -10px; border-radius: 50%; background: var(--surface); border: 3px solid var(--memory); box-shadow: 0 2px 8px rgb(232 74 138 / 35%); animation: seed-in 1.4s var(--ease-out) 300ms backwards; }
+    @keyframes fill-in { from { width: 0; } }
+    @keyframes seed-in { from { left: 0; } }
+    .preg-actions { display: flex; gap: var(--s-sm); flex-wrap: wrap; }
+    .preg-actions .btn { flex: 1; }
+    @media (prefers-reduced-motion: reduce) { .fill, .seed, .bubble { animation: none; } }
   `,
 })
 export class AccueilPage {
   protected readonly T = TEXTES;
   protected readonly Settings = Settings;
+  protected readonly Baby = Baby;
   protected readonly ChevronDown = ChevronDown;
   private readonly carnet = inject(CarnetService);
   private readonly upcomingSvc = inject(UpcomingService, { optional: true });
@@ -197,8 +274,52 @@ export class AccueilPage {
 
   protected readonly age = computed(() => {
     const c = this.child();
-    return c ? formatAge(c.birthDate) : '';
+    return c ? childSubtitle(c) : '';
   });
+  protected readonly progress = computed(() => {
+    const x = this.child()?.expected;
+    return x ? Math.round(pregnancyProgress(x.pregnancyStart, x.dueDate, todayIso()) * 100) : 0;
+  });
+  protected readonly greeting = signal(!greeted);
+  protected swipe: { x: number; y: number; t: number } | null = null;
+
+  constructor() {
+    if (!greeted) {
+      greeted = true;
+      setTimeout(() => this.greeting.set(false), 7000);
+    }
+  }
+
+  protected longDate(iso: string): string {
+    return formatDateLongFr(iso);
+  }
+  protected rel(iso: string): string {
+    return relativeFromToday(iso);
+  }
+
+  // Événements tactiles plutôt que pointer : le navigateur annule le pointer dès qu'il fait défiler la page.
+  protected touchStart(e: TouchEvent): void {
+    const t = e.touches.length === 1 ? e.touches[0] : null;
+    this.swipe = t ? { x: t.clientX, y: t.clientY, t: e.timeStamp } : null;
+  }
+
+  /** Un glissement horizontal franc passe à l'enfant suivant ou précédent. */
+  protected touchEnd(e: TouchEvent): void {
+    const s = this.swipe;
+    this.swipe = null;
+    const t = e.changedTouches[0];
+    const kids = this.children();
+    if (!s || !t || kids.length < 2 || this.menuOpen()) return;
+    const dx = t.clientX - s.x;
+    const dy = t.clientY - s.y;
+    if (Math.abs(dx) < 70 || Math.abs(dy) > 50 || e.timeStamp - s.t > 700) return;
+    const i = kids.findIndex((k) => k.id === this.child()?.id);
+    const next = kids[(i + (dx < 0 ? 1 : -1) + kids.length) % kids.length];
+    void this.motion.swap(dx < 0 ? 'swipe-next' : 'swipe-prev', () => {
+      this.carnet.selectChild(next.id);
+      this.appRef.tick();
+    });
+  }
   protected readonly soon = computed(() => (this.upcomingSvc?.upcoming() ?? []).slice(0, 3));
   protected readonly recent = computed(() => this.carnet.entries().slice(0, 4));
 
@@ -240,17 +361,18 @@ export class AccueilPage {
   }
 
   protected iconOf(u: Upcoming) {
-    return u.kind === 'appointment' ? CalendarDays : u.kind === 'vaccine-step' ? Syringe : u.kind === 'exam' ? Stethoscope : Pencil;
+    return u.kind === 'appointment' ? CalendarDays : u.kind === 'vaccine-step' ? Syringe : u.kind === 'exam' ? Stethoscope : u.kind === 'pregnancy-step' ? Baby : Pencil;
   }
 
   protected link(u: Upcoming): string {
-    return u.kind === 'appointment' ? `/entree/${u.refId}` : u.kind === 'vaccine-step' ? '/ajouter' : '/sante';
+    return u.kind === 'appointment' ? `/entree/${u.refId}` : u.kind === 'vaccine-step' ? '/ajouter' : u.kind === 'pregnancy-step' ? '/grossesse' : '/sante';
   }
   protected params(u: Upcoming): Record<string, string> | null {
     return u.kind === 'vaccine-step' ? { type: 'vaccine', stepId: u.refId } : null;
   }
 
   protected when(u: Upcoming): string {
+    if (u.until) return TEXTES.dici(formatDateLongFr(u.until, false));
     return u.date.includes('T') ? formatDateTimeFr(u.date) : relativeFromToday(u.date);
   }
 }

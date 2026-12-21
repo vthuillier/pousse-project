@@ -78,6 +78,7 @@ export class EnfantPage {
         emergencyContacts: r.emergencyContacts,
         emergencyNotes: r.emergencyNotes,
         photoMediaId,
+        expected: r.expected,
       });
       this.toast.show(TEXTES.confirmation);
       this.nav.back('/reglages');

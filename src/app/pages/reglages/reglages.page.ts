@@ -1,4 +1,5 @@
 // Réglages : enfants, sécurité, export, fiche d'urgence, données de référence, licence, effacement.
+import type { ChildProfile } from '../../core/model';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
 import { BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, ShieldAlert, Siren, Trash2 } from 'lucide';
@@ -9,7 +10,7 @@ import type { ReferentialMeta } from '../../referentiels/types';
 import { ChildAvatarComponent } from '../../shared/child-avatar';
 import { ConfirmSheetComponent } from '../../shared/confirm-sheet';
 import { saveFile } from '../../shared/download';
-import { formatAge, formatDateFr } from '../../shared/format';
+import { childSubtitle, formatDateFr } from '../../shared/format';
 import { IconComponent } from '../../shared/icon';
 import { PageHeaderComponent } from '../../shared/page-header';
 import { ToastService } from '../../shared/toast';
@@ -84,7 +85,7 @@ const TEXTES = {
           @for (c of children(); track c.id) {
             <a class="row-item" routerLink="/enfant" (click)="carnet.selectChild(c.id)" [attr.aria-label]="T.modifierProfil(c.firstName)">
               <app-child-avatar [child]="c" [size]="44" />
-              <span class="grow"><span class="title">{{ c.firstName }}</span><span class="sub">{{ age(c.birthDate) }}</span></span>
+              <span class="grow"><span class="title">{{ c.firstName }}</span><span class="sub">{{ age(c) }}</span></span>
               <app-icon [icon]="ChevronRight" />
             </a>
           }
@@ -232,8 +233,8 @@ export class ReglagesPage {
   protected readonly wipeError = signal(false);
   private metaLoaded = false;
 
-  protected age(birth: string): string {
-    return formatAge(birth);
+  protected age(c: ChildProfile): string {
+    return childSubtitle(c);
   }
   protected date(iso: string): string {
     return formatDateFr(iso, 'day', { withYear: true });

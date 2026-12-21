@@ -155,3 +155,16 @@ export function relativeFromToday(dateIso: string, today: string = todayIso()): 
 export function isoForPrecision(iso: string, precision: Precision): string {
   return precision === 'day' ? iso.slice(0, 10) : precision === 'month' ? iso.slice(0, 7) : iso.slice(0, 4);
 }
+
+/** « 5e mois de grossesse » ou « Âge : 21 mois » selon que l'enfant est né ou attendu. */
+export function childSubtitle(child: { birthDate: string; expected?: { pregnancyStart: string } }, today: string = todayIso()): string {
+  if (child.expected) {
+    const s = parseIso(child.expected.pregnancyStart);
+    const t = parseIso(today);
+    let months = (t.y - s.y) * 12 + (t.m - s.m);
+    if (t.d < s.d) months -= 1;
+    const month = Math.min(9, Math.max(0, months) + 1);
+    return `${month === 1 ? '1er' : `${month}e`} mois de grossesse`;
+  }
+  return formatAge(child.birthDate, today);
+}

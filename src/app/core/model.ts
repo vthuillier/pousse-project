@@ -180,10 +180,22 @@ export interface Contact {
   phone?: string;
 }
 
+/**
+ * Bébé attendu. Tant que ce champ existe, l'enfant n'est pas né : `birthDate` vaut la date prévue
+ * d'accouchement, et `sex` n'a de sens que si `sexKnown` est vrai. À la naissance, le champ est retiré.
+ */
+export interface ExpectedBirth {
+  /** Date de début de grossesse donnée par le médecin ou la sage-femme (AAAA-MM-JJ). */
+  pregnancyStart: string;
+  /** Date prévue d'accouchement donnée par le médecin ou la sage-femme (AAAA-MM-JJ). */
+  dueDate: string;
+  sexKnown: boolean;
+}
+
 export interface ChildProfile {
   id: string;
   firstName: string;
-  birthDate: string; // AAAA-MM-JJ
+  birthDate: string; // AAAA-MM-JJ (date prévue tant que `expected` existe)
   /** Sert uniquement à choisir la courbe de référence. */
   sex: Sex;
   /** Terme de naissance en semaines d'aménorrhée ; 40 = à terme. */
@@ -194,8 +206,14 @@ export interface ChildProfile {
   emergencyContacts: Contact[];
   /** Notes pour la fiche d'urgence (texte libre). */
   emergencyNotes?: string;
+  expected?: ExpectedBirth;
   createdAt: string;
   updatedAt: string;
+}
+
+/** Vrai tant que l'enfant n'est pas né. */
+export function isExpected(c: ChildProfile | null | undefined): boolean {
+  return !!c?.expected;
 }
 
 // --- Médias -----------------------------------------------------------------
@@ -214,10 +232,12 @@ export interface MediaRef {
 
 export interface Upcoming {
   id: string;
-  kind: 'appointment' | 'vaccine-step' | 'exam';
+  kind: 'appointment' | 'vaccine-step' | 'exam' | 'pregnancy-step';
   title: string;
   /** Date prévue AAAA-MM-JJ (ou AAAA-MM-JJTHH:mm pour un rendez-vous). */
   date: string;
+  /** Fin de la période, si l'échéance est une fenêtre déjà ouverte (« d'ici le … »). */
+  until?: string;
   /** Référence de l'entrée ou de l'étape du référentiel. */
   refId: string;
 }

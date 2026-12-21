@@ -9,12 +9,18 @@ import { ExamSchedule, VaccineCalendar } from '../../referentiels/types';
 import { DOCUMENT_KINDS } from '../../shared/entry-meta';
 import { formatDateFr, formatDateTimeFr } from '../../shared/format';
 import { IconComponent } from '../../shared/icon';
-import { IllustrationComponent } from '../../shared/illustration';
+import { CompagnonComponent } from '../../shared/compagnon';
 import { MediaImgComponent } from '../../shared/media-img';
 import { PageHeaderComponent } from '../../shared/page-header';
 import { ToastService } from '../../shared/toast';
 
 const TEXTES = {
+  grossesse: {
+    titre: 'Suivi de grossesse',
+    texte: 'Les rendez-vous officiels, mois par mois.',
+    vaccinsTitre: 'Les vaccins viendront après la naissance',
+    vaccinsTexte: 'Le calendrier vaccinal de l’enfant s’affichera ici dès que vous aurez indiqué sa naissance.',
+  },
   titre: (prenom: string) => `Santé de ${prenom}`,
   urgence: "Fiche d'urgence",
   onglets: { vaccins: 'Vaccins', rdv: 'Rendez-vous', documents: 'Documents' },
@@ -99,7 +105,7 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
 
 @Component({
   selector: 'app-sante-page',
-  imports: [RouterLink, IconComponent, IllustrationComponent, MediaImgComponent, PageHeaderComponent],
+  imports: [RouterLink, IconComponent, CompagnonComponent, MediaImgComponent, PageHeaderComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page">
@@ -115,8 +121,23 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
         }
       </div>
 
+      @if (child()?.expected) {
+        <a class="card preg-link" routerLink="/grossesse">
+          <app-compagnon pose="calendrier" [width]="84" />
+          <span class="grow"><span class="title">{{ T.grossesse.titre }}</span><span class="sub">{{ T.grossesse.texte }}</span></span>
+        </a>
+      }
+
       <!-- Vaccins -->
-      @if (tab() === 'vaccins') {
+      @if (tab() === 'vaccins' && child()?.expected) {
+        <section id="panel-vaccins" role="tabpanel" aria-labelledby="tab-vaccins" class="stack">
+          <div class="empty-state">
+            <app-compagnon pose="endormi" [width]="170" />
+            <h2>{{ T.grossesse.vaccinsTitre }}</h2>
+            <p>{{ T.grossesse.vaccinsTexte }}</p>
+          </div>
+        </section>
+      } @else if (tab() === 'vaccins') {
         <section id="panel-vaccins" role="tabpanel" aria-labelledby="tab-vaccins" class="stack">
           @if (calendarState() === 'loading') {
             <p class="muted">{{ T.vaccins.chargement }}</p>
@@ -284,6 +305,8 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
             }
           }
 
+          @if (child()?.expected) {
+          } @else {
           <h2>{{ T.rdv.reperes }}</h2>
           <p class="small muted">{{ T.rdv.reperesTexte }}</p>
           @if (examState() === 'missing') {
@@ -310,6 +333,7 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
               }
             }
           }
+          }
         </section>
       }
 
@@ -319,7 +343,7 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
           <h2>{{ T.docs.titre }}</h2>
           @if (documents().length === 0) {
             <div class="empty-state">
-              <app-illustration name="sante-vide" [width]="160" />
+              <app-compagnon pose="calendrier" [width]="150" />
               <h3>{{ T.vide.titre }}</h3>
               <p>{{ T.vide.texte }}</p>
             </div>
@@ -390,6 +414,10 @@ const ONGLET_PARAM: Record<string, Tab> = { vaccins: 'vaccins', rdv: 'rdv', 'ren
     }
   `,
   styles: `
+    .preg-link { display: flex; align-items: center; gap: var(--s-md); text-decoration: none; color: inherit; background: linear-gradient(160deg, var(--memory-tint), var(--surface) 75%); border-color: transparent; padding-block: var(--s-sm); }
+    .preg-link .grow { display: flex; flex-direction: column; }
+    .preg-link .title { font-weight: 800; color: var(--memory-on-tint); }
+    .preg-link .sub { font-size: var(--fs-small); }
     .stack { display: flex; flex-direction: column; gap: var(--s-md); }
     .stack > h2 { margin-top: var(--s-sm); }
     .list { display: flex; flex-direction: column; gap: var(--s-sm); }

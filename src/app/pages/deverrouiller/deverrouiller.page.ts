@@ -2,14 +2,14 @@
 import { ChangeDetectionStrategy, Component, computed, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Fingerprint } from 'lucide';
-import { VaultService } from '../../core/services';
+import { CarnetService, VaultService } from '../../core/services';
 import { IconComponent } from '../../shared/icon';
 import { Motion } from '../../shared/motion';
-import { IllustrationComponent } from '../../shared/illustration';
+import { CompagnonComponent } from '../../shared/compagnon';
 
 const TEXTES = {
   titre: 'Carnet verrouillé',
-  intro: 'Déverrouillez le carnet pour continuer.',
+  intro: 'Le carnet dort au chaud. Déverrouillez-le pour continuer.',
   bio: 'Déverrouiller avec la biométrie',
   bioEchec: 'La biométrie n’a pas fonctionné. Réessayez, ou saisissez votre clé de secours.',
   ou: 'ou avec votre clé de secours',
@@ -35,11 +35,11 @@ export function parseRecoveryWords(input: string): string[] {
 
 @Component({
   selector: 'app-deverrouiller-page',
-  imports: [IconComponent, IllustrationComponent],
+  imports: [IconComponent, CompagnonComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <main class="page no-nav rise">
-      <div class="hero"><app-illustration name="verrou" [width]="200" /></div>
+      <div class="hero"><app-compagnon pose="endormi" [width]="200" /></div>
       <h1>{{ T.titre }}</h1>
       <p class="muted">{{ T.intro }}</p>
 
@@ -62,8 +62,6 @@ export function parseRecoveryWords(input: string): string[] {
   `,
   styles: `
     .hero { display: flex; justify-content: center; min-height: 24px; }
-    .hero app-illustration { display: block; mask-image: radial-gradient(closest-side, #000 72%, transparent); animation: float 5s ease-in-out 1s infinite alternate; }
-    @keyframes float { to { transform: translateY(-6px); } }
     .form { display: flex; flex-direction: column; gap: var(--s-lg); }
     .center { text-align: center; }
     .input[aria-invalid='true'] { border-color: var(--health); }
@@ -74,6 +72,7 @@ export class DeverrouillerPage {
   protected readonly T = TEXTES;
   protected readonly Fingerprint = Fingerprint;
   private readonly vault = inject(VaultService);
+  private readonly carnet = inject(CarnetService);
   private readonly router = inject(Router);
   private readonly motion = inject(Motion);
 
@@ -121,7 +120,9 @@ export class DeverrouillerPage {
   private done(): Promise<boolean> {
     // Retour à l'écran demandé avant le verrouillage (chemin interne uniquement).
     const retour = this.router.parseUrl(this.router.url).queryParams['retour'];
-    const cible = typeof retour === 'string' && retour.startsWith('/') && !retour.startsWith('//') ? retour : '/accueil';
+    let cible = typeof retour === 'string' && retour.startsWith('/') && !retour.startsWith('//') ? retour : '/accueil';
+    // Plusieurs enfants : on demande d'abord lequel regarder.
+    if (cible === '/accueil' && this.carnet.children().length > 1) cible = '/choisir';
     return this.router.navigateByUrl(cible, { replaceUrl: true });
   }
 }
