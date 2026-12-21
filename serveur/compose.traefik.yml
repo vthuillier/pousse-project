@@ -12,6 +12,8 @@ services:
       traefik.http.routers.pousse.tls: "true"
       traefik.http.routers.pousse.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
       traefik.http.routers.pousse.middlewares: pousse-entetes,pousse-taille
+      # Deux services sur ce conteneur (WebDAV et administration) : Traefik ne devine plus lequel, on le dit.
+      traefik.http.routers.pousse.service: pousse
       traefik.http.middlewares.pousse-entetes.headers.stsSeconds: "31536000"
       traefik.http.middlewares.pousse-entetes.headers.contentTypeNosniff: "true"
       traefik.http.middlewares.pousse-entetes.headers.referrerPolicy: no-referrer
