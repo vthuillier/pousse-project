@@ -40,7 +40,8 @@ import { IconComponent } from './shared/icon';
       inset: auto 0 0 0;
       z-index: 40;
       height: calc(var(--nav-h) + var(--safe-bottom));
-      padding: 8px 8px var(--safe-bottom);
+      /* Grand écran : les onglets restent groupés sous la colonne de contenu (560 px), pas étirés sur toute la largeur. */
+      padding: 8px max(8px, calc((100% - 560px) / 2)) var(--safe-bottom);
       display: grid;
       grid-template-columns: repeat(5, 1fr);
       align-items: center;

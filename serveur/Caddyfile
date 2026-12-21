@@ -20,6 +20,11 @@
 		format console
 	}
 	# Version web de Pousse (publier-web.sh) ; sans elle, /app répond simplement 502.
+	@racine {
+		path /
+		method GET HEAD
+	}
+	redir @racine /app/ 302
 	@web path /app /app/*
 	handle @web {
 		reverse_proxy web:80

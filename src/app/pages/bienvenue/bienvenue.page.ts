@@ -55,8 +55,10 @@ const TEXTES = {
   `,
   styles: `
     .wrap { max-width: 560px; margin: 0 auto; min-height: 100dvh; padding: calc(var(--safe-top) + var(--s-lg)) var(--s-xl) calc(var(--safe-bottom) + var(--s-xxl)); display: flex; flex-direction: column; gap: var(--s-md); }
-    .hero { display: flex; justify-content: center; min-height: 40px; }
+    .hero { display: flex; justify-content: center; min-height: 40px; padding-top: var(--s-md); }
+    /* Le fond de l'image n'est pas celui de la page : on le fond dans le décor plutôt que de laisser un rectangle. */
     .hero app-illustration { display: block; animation: float 5s ease-in-out 1.2s infinite alternate; }
+    .hero ::ng-deep img { -webkit-mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); mask-image: radial-gradient(ellipse 50% 50% at 50% 50%, #000 62%, transparent 100%); }
     @keyframes float { to { transform: translateY(-8px); } }
     .logo { display: flex; align-items: center; gap: 8px; font-family: var(--font-heading); font-weight: 600; font-size: 28px; color: var(--ink); }
     h1 { font-size: var(--fs-display); line-height: 1.15; }

@@ -11,3 +11,15 @@ services:
       traefik.http.routers.pousse-web.tls: "true"
       traefik.http.routers.pousse-web.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
       traefik.http.services.pousse-web.loadbalancer.server.port: "80"
+      # Un navigateur qui ouvre l'adresse nue tombe sur la demande de mot de passe du serveur WebDAV :
+      # on l'envoie vers l'app. Les clients WebDAV (PROPFIND, PUT…) ne sont pas touchés.
+      traefik.http.routers.pousse-racine.rule: Host(`${POUSSE_DOMAINE}`) && Path(`/`) && (Method(`GET`) || Method(`HEAD`))
+      traefik.http.routers.pousse-racine.priority: "90"
+      traefik.http.routers.pousse-racine.entrypoints: ${TRAEFIK_ENTREE:-https}
+      traefik.http.routers.pousse-racine.tls: "true"
+      traefik.http.routers.pousse-racine.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
+      traefik.http.routers.pousse-racine.middlewares: pousse-vers-app
+      traefik.http.routers.pousse-racine.service: pousse-web
+      traefik.http.middlewares.pousse-vers-app.redirectregex.regex: ^(https?://[^/]+)/?$$
+      traefik.http.middlewares.pousse-vers-app.redirectregex.replacement: $${1}/app/
+      traefik.http.middlewares.pousse-vers-app.redirectregex.permanent: "false"
