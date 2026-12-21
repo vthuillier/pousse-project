@@ -1,0 +1,13 @@
+# Route /app vers la version web, derrière un Traefik existant (priorité au-dessus du serveur WebDAV).
+services:
+  web:
+    networks: [interne, traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_RESEAU:?}
+      traefik.http.routers.pousse-web.rule: Host(`${POUSSE_DOMAINE}`) && (Path(`/app`) || PathPrefix(`/app/`))
+      traefik.http.routers.pousse-web.priority: "100"
+      traefik.http.routers.pousse-web.entrypoints: ${TRAEFIK_ENTREE:-https}
+      traefik.http.routers.pousse-web.tls: "true"
+      traefik.http.routers.pousse-web.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
+      traefik.http.services.pousse-web.loadbalancer.server.port: "80"

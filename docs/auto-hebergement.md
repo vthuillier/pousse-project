@@ -80,6 +80,24 @@ sudo shred -u /opt/pousse/serveur/identifiants-martin.txt
 
 Un mot de passe du serveur perdu n'est pas grave : `sudo ./famille.sh mot-de-passe martin` en crée un nouveau, à ressaisir dans l'app (l'écran de synchro le demande).
 
+## Version web de l'app
+
+Le même serveur peut servir l'interface de Pousse dans un navigateur : `https://<votre domaine>/app/`. Utile sur un ordinateur ou un téléphone sans l'app. Depuis votre ordinateur (Node.js requis), à la racine du dépôt :
+
+```bash
+./serveur/publier-web.sh utilisateur@serveur
+```
+
+Le script construit l'app, l'envoie dans `serveur/web/` sur le serveur et lance un petit conteneur nginx servi sous `/app` par Caddy ou Traefik. Relancez-le pour mettre à jour la version web après un `git pull`.
+
+Ce que la version web fait et ne fait pas :
+
+- Elle parle au serveur de la même adresse : pas de CORS à ouvrir. Saisissez l'adresse du serveur, l'identifiant et le mot de passe comme dans l'app.
+- Le carnet est chiffré dans le navigateur (IndexedDB). Le navigateur redemande les 6 mots de secours à chaque visite : pas de biométrie.
+- Moins protégée que l'app Android : le carnet vit dans le navigateur, que d'autres extensions ou une session partagée peuvent atteindre. À éviter sur un ordinateur qui n'est pas le vôtre.
+- Pas de rappels (les notifications locales sont propres à l'app Android), pas de Google Drive. « Ajouter à mon agenda » télécharge un fichier `.ics`.
+- Une politique de sécurité (CSP) interdit tout script venu d'ailleurs et tout appel hors du site ; l'adresse `/app` n'est pas indexée.
+
 ## Gérer le serveur
 
 | Commande (dans `/opt/pousse/serveur`) | Effet |
@@ -172,5 +190,6 @@ sudo ./famille.sh lister
 ## Ce qui n'est pas couvert
 
 - **Nextcloud et autres serveurs WebDAV** : l'app parle WebDAV standard, mais ces serveurs n'autorisent pas toujours l'origine de l'app (CORS). Non testé à ce jour.
-- **iPhone** : l'app iOS n'existe pas encore.
+- **iPhone** : l'app iOS n'existe pas encore ; la version web fonctionne dans Safari, avec les limites ci-dessus.
+- **Mode Tailscale** : la version web n'y est pas branchée (seulement domaine et Traefik).
 - La page web de consultation pour la famille élargie n'est pas encore servie par ce serveur.

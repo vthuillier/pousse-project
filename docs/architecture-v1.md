@@ -82,6 +82,10 @@ Chaque enveloppe : XChaCha20-Poly1305, nonce aléatoire de 24 octets, identifian
 - Plusieurs enfants : après le déverrouillage, l'écran `choisir` demande lequel ouvrir ; sur l'accueil, un glissement horizontal (événements tactiles) passe d'un enfant à l'autre.
 - Bébé attendu : `ChildProfile.expected` (voir `docs/format-v1.md`). L'accueil montre le mois de grossesse et l'avancement jusqu'à la date prévue ; `pages/grossesse` place les étapes du référentiel `suivi-grossesse` sur les dates de la famille (mois civils depuis le début de grossesse) ; `pages/naissance` transforme le carnet en carnet d'enfant. Avant la naissance, croissance, vaccins, examens de l'enfant et fiche d'urgence sont masqués.
 
+## Version web
+
+`ng build --base-href /app/`, servie par nginx sous `/app/` à côté du serveur WebDAV (`serveur/publier-web.sh`). Magasin IndexedDB (`core/store.ts`), 6 mots à chaque visite, sans biométrie ni notifications. La CSP interdit les scripts externes ; les deux scripts en ligne de `index.html` sont autorisés par empreinte, recalculée à chaque publication.
+
 ## Rappels et agenda
 
 - `features/reminders.service.ts` : notifications locales pour **tous** les enfants (`UpcomingService.forReminders`), replanifiées à chaque changement ; réglages propres au téléphone (types, délai) dans `pages/rappels`. Texte sans donnée médicale : prénom et moment, jamais l'objet.

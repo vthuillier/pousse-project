@@ -19,5 +19,12 @@
 		output stdout
 		format console
 	}
-	reverse_proxy webdav:6065
+	# Version web de Pousse (publier-web.sh) ; sans elle, /app répond simplement 502.
+	@web path /app /app/*
+	handle @web {
+		reverse_proxy web:80
+	}
+	handle {
+		reverse_proxy webdav:6065
+	}
 }
