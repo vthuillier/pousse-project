@@ -1,0 +1,23 @@
+# HTTPS automatique (Let's Encrypt) pour le domaine du serveur Pousse.
+{
+	email {$ACME_EMAIL}
+}
+
+{$POUSSE_DOMAINE} {
+	# Photos et documents chiffrés : 64 Mo au plus par fichier.
+	request_body {
+		max_size 64MB
+	}
+	header {
+		Strict-Transport-Security "max-age=31536000"
+		X-Content-Type-Options "nosniff"
+		Referrer-Policy "no-referrer"
+		X-Robots-Tag "noindex, nofollow"
+		-Server
+	}
+	log {
+		output stdout
+		format console
+	}
+	reverse_proxy webdav:6065
+}

@@ -106,35 +106,44 @@ export const fromMediaMetaFile = (f: MediaMetaFile, childId: string): MediaRecor
 // --- Invitation (QR code) ------------------------------------------------------------
 // Contient la clé du carnet : ne se montre qu'en face à face, jamais par le stockage.
 
-export type ProviderId = 'gdrive';
+export type ProviderId = 'gdrive' | 'webdav';
 
 export interface Invitation {
   provider: ProviderId;
   childId: string;
-  /** Référence du dossier du carnet dans le stockage (identifiant Drive). */
+  /** Référence du dossier du carnet dans le stockage (identifiant Drive, ou nom du dossier sur le serveur). */
   folder: string;
   carnetKey: Uint8Array;
+  /** Serveur auto-hébergé : adresse et identifiant du compte de la famille. */
+  server?: { url: string; username: string; password: string };
 }
 
 const INVITE_PREFIX = 'pousse-invite:1:';
 
 export async function encodeInvitation(i: Invitation): Promise<string> {
-  const body = { p: i.provider, c: i.childId, f: i.folder, k: await toBase64(i.carnetKey) };
-  return INVITE_PREFIX + btoa(JSON.stringify(body)).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
+  const body: Record<string, string> = { p: i.provider, c: i.childId, f: i.folder, k: await toBase64(i.carnetKey) };
+  if (i.server) Object.assign(body, { s: i.server.url, u: i.server.username, w: i.server.password });
+  const json = new TextEncoder().encode(JSON.stringify(body));
+  let bin = '';
+  for (const b of json) bin += String.fromCharCode(b);
+  return INVITE_PREFIX + btoa(bin).replaceAll('+', '-').replaceAll('/', '_').replace(/=+$/, '');
 }
 
 export async function decodeInvitation(text: string): Promise<Invitation> {
   const t = text.trim();
   if (!t.startsWith(INVITE_PREFIX)) throw new Error('Ce code n’est pas une invitation Pousse');
-  let body: { p?: string; c?: string; f?: string; k?: string };
+  let body: { p?: string; c?: string; f?: string; k?: string; s?: string; u?: string; w?: string };
   try {
     const b64 = t.slice(INVITE_PREFIX.length).replaceAll('-', '+').replaceAll('_', '/');
-    body = JSON.parse(atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4)));
+    const bin = atob(b64 + '='.repeat((4 - (b64.length % 4)) % 4));
+    body = JSON.parse(new TextDecoder().decode(Uint8Array.from(bin, (ch) => ch.charCodeAt(0))));
   } catch {
     throw new Error('Invitation illisible');
   }
-  if (body.p !== 'gdrive' || !body.c || !body.f || !body.k) throw new Error('Invitation incomplète');
+  if ((body.p !== 'gdrive' && body.p !== 'webdav') || !body.c || !body.f || !body.k) throw new Error('Invitation incomplète');
+  if (body.p === 'webdav' && (!body.s || !body.u || !body.w)) throw new Error('Invitation incomplète');
   const carnetKey = await fromBase64(body.k);
   if (carnetKey.length !== 32) throw new Error('Invitation incomplète');
-  return { provider: body.p, childId: body.c, folder: body.f, carnetKey };
+  const server = body.p === 'webdav' ? { url: body.s!, username: body.u!, password: body.w! } : undefined;
+  return { provider: body.p, childId: body.c, folder: body.f, carnetKey, server };
 }

@@ -1,0 +1,7 @@
+# Secrets et données propres à chaque serveur : jamais dans le dépôt.
+.env
+config.yml
+donnees/
+tmp/
+sauvegardes/
+identifiants-*.txt

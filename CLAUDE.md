@@ -71,7 +71,8 @@ Carnet-<id>/
 - Clés de section : `health` et `memories`. La famille élargie ne reçoit que `memories`.
 - Une clé par entrée, chiffrée par la clé de section. Supprimer cette clé rend l'entrée illisible (crypto-shredding), et le fichier est aussi effacé du stockage de synchro.
 - Clé de récupération affichée à la création, à imprimer.
-- Partage de la clé par QR code ou lien à usage unique, jamais par le stockage.
+- Partage de la clé par QR code ou lien à usage unique, jamais par le stockage en clair.
+- Exception décidée par Valentin (21 déc. 2026) : avec le serveur auto-hébergé, la clé du carnet peut être déposée sur le serveur **verrouillée par un mot de passe de récupération** (Argon2id sur l'appareil, XChaCha20-Poly1305, fichier `recovery.enc`, 14 caractères au moins). Le mot de passe ne quitte jamais l'appareil ; le serveur ne garde qu'une enveloppe chiffrée. Jamais pour Google Drive.
 
 ## Règles produit à respecter dans le code
 

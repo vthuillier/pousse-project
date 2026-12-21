@@ -53,6 +53,8 @@ export abstract class CarnetService {
   abstract readonly currentChild: Signal<ChildProfile | null>;
   /** Entrées de l'enfant courant, de la plus récente à la plus ancienne (occurredAt puis recordedAt). */
   abstract readonly entries: Signal<Entry[]>;
+  /** Entrées de chaque enfant (clé : identifiant de l'enfant), pour les rappels de toute la famille. */
+  abstract readonly entriesByChild: Signal<Map<string, Entry[]>>;
   /** Identifiant de l'auteur sur cet appareil. */
   abstract readonly authorId: Signal<string>;
 

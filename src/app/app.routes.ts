@@ -35,6 +35,8 @@ export const routes: Routes = [
 
   // Premier lancement
   { path: 'bienvenue', canActivate: [vaultGuard('new')], loadComponent: () => import('./pages/bienvenue/bienvenue.page').then((m) => m.BienvenuePage) },
+  { path: 'stockage', canActivate: [vaultGuard('new')], loadComponent: () => import('./pages/stockage/stockage.page').then((m) => m.StockagePage) },
+  { path: 'connexion', canActivate: [vaultGuard('new')], loadComponent: () => import('./pages/connexion/connexion.page').then((m) => m.ConnexionPage) },
   { path: 'creer/cle', loadComponent: () => import('./pages/cle-secours/cle-secours.page').then((m) => m.CleSecoursPage) },
   { path: 'creer/profil', canActivate: [vaultGuard('unlocked')], loadComponent: () => import('./pages/creer-profil/creer-profil.page').then((m) => m.CreerProfilPage) },
   { path: 'deverrouiller', canActivate: [vaultGuard('locked')], loadComponent: () => import('./pages/deverrouiller/deverrouiller.page').then((m) => m.DeverrouillerPage) },
@@ -54,6 +56,7 @@ export const routes: Routes = [
   { path: 'synchro', canActivate: [unlocked], loadComponent: () => import('./pages/synchro/synchro.page').then((m) => m.SynchroPage) },
   // Accessible sans enfant : le second parent rejoint un carnet au lieu d'en créer un.
   { path: 'rejoindre', canActivate: [vaultGuard('unlocked')], loadComponent: () => import('./pages/rejoindre/rejoindre.page').then((m) => m.RejoindrePage) },
+  { path: 'rappels', canActivate: [unlocked], loadComponent: () => import('./pages/rappels/rappels.page').then((m) => m.RappelsPage) },
   { path: 'choisir', canActivate: [unlocked], loadComponent: () => import('./pages/choisir/choisir.page').then((m) => m.ChoisirPage) },
   { path: 'grossesse', canActivate: [unlocked], loadComponent: () => import('./pages/grossesse/grossesse.page').then((m) => m.GrossessePage) },
   { path: 'naissance', canActivate: [unlocked], loadComponent: () => import('./pages/naissance/naissance.page').then((m) => m.NaissancePage) },

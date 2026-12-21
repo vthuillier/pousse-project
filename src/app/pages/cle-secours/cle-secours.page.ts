@@ -2,7 +2,7 @@
 import { ChangeDetectionStrategy, Component, OnDestroy, inject, signal } from '@angular/core';
 import { Router } from '@angular/router';
 import { Check, Copy, Fingerprint, KeyRound, Printer, TriangleAlert } from 'lucide';
-import { VaultService } from '../../core/services';
+import { CarnetService, VaultService } from '../../core/services';
 import { IconComponent } from '../../shared/icon';
 import { OnboardingState } from '../../shared/onboarding-state';
 
@@ -121,6 +121,7 @@ export class CleSecoursPage implements OnDestroy {
 
   private readonly onboarding = inject(OnboardingState);
   private readonly vault = inject(VaultService);
+  private readonly carnet = inject(CarnetService);
   private readonly router = inject(Router);
 
   protected readonly words = this.onboarding.words;
@@ -177,7 +178,8 @@ export class CleSecoursPage implements OnDestroy {
 
   protected async next(): Promise<void> {
     this.onboarding.clear();
-    await this.router.navigateByUrl('/creer/profil', { replaceUrl: true });
+    // Carnets retrouvés sur le serveur après une réinstallation : directement à l'accueil.
+    await this.router.navigateByUrl(this.carnet.children().length > 0 ? '/accueil' : '/creer/profil', { replaceUrl: true });
   }
 
   ngOnDestroy(): void {

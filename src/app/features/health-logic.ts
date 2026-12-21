@@ -295,56 +295,95 @@ export function stableId(key: string): number {
 }
 
 const NOTIF_TITLE = 'Rappel Pousse';
-const LEAD_DAYS = 7;
 const LEAD_HOUR = 9;
+
+/** Réglages des rappels, propres à ce téléphone (jamais synchronisés). */
+export interface ReminderPrefs {
+  /** Jours d'avance pour les étapes du calendrier (vaccins, examens, grossesse) ; 0 = le jour même. */
+  leadDays: 0 | 1 | 3 | 7;
+  appointments: boolean;
+  vaccines: boolean;
+  exams: boolean;
+  pregnancy: boolean;
+}
+
+export const DEFAULT_REMINDER_PREFS: ReminderPrefs = { leadDays: 7, appointments: true, vaccines: true, exams: true, pregnancy: true };
+
+/** Ce qu'il faut pour planifier les rappels d'un enfant. */
+export interface ChildReminders {
+  childId: string;
+  firstName: string;
+  entries: Entry[];
+  upcoming: Upcoming[];
+}
 
 function sameDay(a: Date, b: Date): boolean {
   return a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 }
 
-/** Texte sans donnée médicale : seulement le moment du rendez-vous. */
-export function appointmentBody(appointment: Date, notifyAt: Date): string {
+/** Texte sans donnée médicale : le prénom et le moment du rendez-vous, jamais son objet. */
+export function appointmentBody(appointment: Date, notifyAt: Date, firstName?: string): string {
   const time = formatTime(`${toIso(appointment)}T${pad(appointment.getHours())}:${pad(appointment.getMinutes())}`);
   const tomorrow = new Date(notifyAt.getFullYear(), notifyAt.getMonth(), notifyAt.getDate() + 1);
-  if (sameDay(appointment, notifyAt)) return `Rendez-vous aujourd'hui à ${time}.`;
-  if (sameDay(appointment, tomorrow)) return `Rendez-vous demain à ${time}.`;
-  return `Rendez-vous le ${formatDateLong(toIso(appointment))} à ${time}.`;
+  const who = firstName ? `Rendez-vous de ${firstName}` : 'Rendez-vous';
+  if (sameDay(appointment, notifyAt)) return `${who} aujourd'hui à ${time}.`;
+  if (sameDay(appointment, tomorrow)) return `${who} demain à ${time}.`;
+  return `${who} le ${formatDateLong(toIso(appointment))} à ${time}.`;
 }
 
-/** Une notification par rendez-vous planifié (selon `reminderMinutesBefore`) et une 7 jours avant
- * chaque étape vaccinale ou examen à venir. Les dates passées sont ignorées. */
-export function planNotifications(entries: Entry[], upcoming: Upcoming[], now: Date, maxCount = 60): PlannedNotification[] {
+function leadText(days: number): string {
+  return days === 0 ? "aujourd'hui" : days === 1 ? 'demain' : `dans ${days} jours`;
+}
+
+/** Texte d'une ou plusieurs échéances du calendrier, sans dire lesquelles. */
+export function stepsBody(count: number, leadDays: number, firstName?: string): string {
+  const carnet = firstName ? `du carnet de ${firstName}` : 'du carnet';
+  return count === 1
+    ? `Un rappel ${carnet} est prévu ${leadText(leadDays)}. Ouvrez Pousse pour le voir.`
+    : `${count} rappels ${carnet} sont prévus ${leadText(leadDays)}. Ouvrez Pousse pour les voir.`;
+}
+
+const KIND_PREF: Record<Exclude<Upcoming['kind'], 'appointment'>, keyof ReminderPrefs> = {
+  'vaccine-step': 'vaccines',
+  exam: 'exams',
+  'pregnancy-step': 'pregnancy',
+};
+
+/**
+ * Rappels de toute la famille : une notification par rendez-vous planifié (selon `reminderMinutesBefore`)
+ * et une par enfant et par jour pour les étapes du calendrier, `leadDays` jours avant, à 9 h.
+ * Les dates passées sont ignorées ; au plus `maxCount` notifications, les plus proches d'abord.
+ */
+export function planNotifications(children: ChildReminders[], now: Date, prefs: ReminderPrefs = DEFAULT_REMINDER_PREFS, maxCount = 60): PlannedNotification[] {
   const out: PlannedNotification[] = [];
+  const named = children.length > 1;
 
-  for (const e of entries) {
-    if (e.type !== 'appointment') continue;
-    const p = e.payload as AppointmentPayload;
-    if (p.status !== 'planned' || p.reminderMinutesBefore == null || !p.dateTime) continue;
-    const appt = parseDateTime(p.dateTime);
-    const at = new Date(appt.getTime() - p.reminderMinutesBefore * 60_000);
-    if (at.getTime() <= now.getTime()) continue;
-    out.push({ id: stableId(`appt:${e.id}`), at, title: NOTIF_TITLE, body: appointmentBody(appt, at) });
-  }
+  for (const child of children) {
+    const name = named ? child.firstName : undefined;
+    if (prefs.appointments) {
+      for (const e of child.entries) {
+        if (e.type !== 'appointment') continue;
+        const p = e.payload as AppointmentPayload;
+        if (p.status !== 'planned' || p.reminderMinutesBefore == null || !p.dateTime) continue;
+        const appt = parseDateTime(p.dateTime);
+        const at = new Date(appt.getTime() - p.reminderMinutesBefore * 60_000);
+        if (at.getTime() <= now.getTime()) continue;
+        out.push({ id: stableId(`appt:${e.id}`), at, title: NOTIF_TITLE, body: appointmentBody(appt, at, name) });
+      }
+    }
 
-  // Échéances du calendrier : une seule notification par jour, même si plusieurs étapes tombent ensemble.
-  const parJour = new Map<number, string[]>();
-  for (const u of upcoming) {
-    if (u.kind === 'appointment') continue;
-    const day = parseDate(addDays(u.date.slice(0, 10), -LEAD_DAYS));
-    day.setHours(LEAD_HOUR, 0, 0, 0);
-    if (day.getTime() <= now.getTime()) continue;
-    parJour.set(day.getTime(), [...(parJour.get(day.getTime()) ?? []), u.id]);
-  }
-  for (const [time, ids] of parJour) {
-    out.push({
-      id: stableId(ids.join('+')),
-      at: new Date(time),
-      title: NOTIF_TITLE,
-      body:
-        ids.length === 1
-          ? `Un rappel du carnet est prévu dans ${LEAD_DAYS} jours. Ouvrez Pousse pour le voir.`
-          : `${ids.length} rappels du carnet sont prévus dans ${LEAD_DAYS} jours. Ouvrez Pousse pour les voir.`,
-    });
+    // Une seule notification par jour et par enfant, même si plusieurs étapes tombent ensemble.
+    const parJour = new Map<number, string[]>();
+    for (const u of child.upcoming) {
+      if (u.kind === 'appointment' || !prefs[KIND_PREF[u.kind]]) continue;
+      const day = parseDate(addDays(u.date.slice(0, 10), -prefs.leadDays));
+      day.setHours(LEAD_HOUR, 0, 0, 0);
+      if (day.getTime() <= now.getTime()) continue;
+      parJour.set(day.getTime(), [...(parJour.get(day.getTime()) ?? []), u.id]);
+    }
+    for (const [time, ids] of parJour) {
+      out.push({ id: stableId(`${child.childId}:${ids.join('+')}`), at: new Date(time), title: NOTIF_TITLE, body: stepsBody(ids.length, prefs.leadDays, name) });
+    }
   }
 
   return out.sort((a, b) => a.at.getTime() - b.at.getTime()).slice(0, maxCount);

@@ -9,9 +9,11 @@ import { SecureCarnetService } from '../core/secure-carnet.service';
 import { VaultService } from '../core/services';
 import { DriveAuth } from './drive-auth';
 import { DriveClient, DriveError, DriveStorage, MissingFolderError } from './drive';
-import type { StorageQuota } from './storage';
+import type { StorageQuota, SyncStorage } from './storage';
+import { FoundCarnet, RECOVERY_FILE, sealRecovery } from './recovery';
+import { WebDavAccount, WebDavClient, WebDavError, WebDavStorage, normalizeServerUrl } from './webdav';
 import { joinCarnet, publishCarnet, syncCarnet, SyncCursor, SyncReport } from './sync-engine';
-import { decodeInvitation, encodeInvitation, folderName } from './sync-format';
+import { decodeInvitation, encodeInvitation, folderName, ProviderId } from './sync-format';
 
 /** Seuil de l'alerte « stockage presque plein ». */
 export const NEARLY_FULL = 0.9;
@@ -30,12 +32,19 @@ const TEXTES = {
   dejaLa: 'Ce carnet est déjà sur ce téléphone.',
   dossierInvisible: 'Une partie du dossier partagé est invisible depuis ce compte Google. La synchronisation ne peut pas continuer.',
   mauvaisDossier: (nom: string) => `Impossible de lire le dossier. Dans le sélecteur Google, choisissez le dossier « ${nom} ».`,
+  serveurMdp: 'Le serveur refuse l’identifiant ou le mot de passe. Saisissez-les à nouveau.',
+  serveurTropGros: 'Un fichier dépasse la taille acceptée par le serveur (64 Mo). La synchronisation des autres saisies est bloquée : prévenez la personne qui gère le serveur.',
+  serveurPlein: 'Le disque du serveur est plein : rien ne part plus. Prévenez la personne qui gère le serveur.',
+  serveurInjoignable: 'Le serveur ne répond pas. Les saisies restent sur ce téléphone et partiront plus tard.',
 };
 
 export interface SyncConfig {
   v: 1;
-  provider: 'gdrive';
+  provider: ProviderId;
+  /** Identifiant Drive du dossier, ou nom du dossier sur le serveur. */
   folderId: string;
+  /** Serveur auto-hébergé : gardé dans la base chiffrée du téléphone, comme le reste de l'état de synchro. */
+  server?: WebDavAccount;
   /** owner : ce téléphone a créé le dossier ; member : il l'a rejoint. */
   role: 'owner' | 'member';
   account: string | null;
@@ -43,6 +52,8 @@ export interface SyncConfig {
   cursor: SyncCursor;
   lastSyncAt?: string;
   quota?: StorageQuota | null;
+  /** Mot de passe de récupération déposé sur le serveur (date du dernier dépôt). */
+  recoveryAt?: string;
 }
 
 export type SyncPhase = 'syncing' | 'ok' | 'offline' | 'needs-auth' | 'error' | 'stopped';
@@ -126,21 +137,93 @@ export class SyncService {
     await client.shareWith(s.config.folderId, email.trim());
   }
 
+  /** Envoie le carnet dans un dossier du serveur auto-hébergé de la famille. */
+  async connectServer(childId: string, raw: WebDavAccount): Promise<void> {
+    const account = { url: normalizeServerUrl(raw.url), username: raw.username.trim(), password: raw.password };
+    const client = new WebDavClient(account);
+    try {
+      await client.check();
+    } catch (e) {
+      throw new Error(describeError(e).error ?? TEXTES.echec);
+    }
+    const storage = new WebDavStorage(client, folderName(childId));
+    await storage.createAll();
+    const config: SyncConfig = { v: 1, provider: 'webdav', folderId: folderName(childId), server: account, role: 'owner', account: `${account.username} · ${new URL(account.url).host}`, linkedAt: new Date().toISOString(), cursor: {} };
+    this.setState(childId, { config, phase: 'syncing', error: null, nearlyFull: false });
+    await this.exclusive(childId, async () => {
+      try {
+        await this.saveReport(childId, config, await publishCarnet(storage, this.carnet, childId));
+      } catch (e) {
+        const d = describeError(e);
+        this.patch(childId, d);
+        throw new Error(d.error ?? TEXTES.echec);
+      }
+    });
+  }
+
+  /** Dépose sur le serveur la clé du carnet verrouillée par un mot de passe : permet de retrouver le carnet après une réinstallation. */
+  async setRecovery(childId: string, passphrase: string): Promise<void> {
+    const s = this.states()[childId];
+    if (!s?.config.server) throw new Error('Cette récupération est disponible avec le serveur de la famille.');
+    const carnetKey = this.carnet.carnetKey(childId);
+    try {
+      const bytes = await sealRecovery(passphrase, childId, carnetKey);
+      const storage = new WebDavStorage(new WebDavClient(s.config.server), s.config.folderId);
+      await storage.write('', RECOVERY_FILE, bytes);
+    } catch (e) {
+      throw new Error(describeError(e).error ?? TEXTES.echec);
+    } finally {
+      carnetKey.fill(0);
+    }
+    const config = { ...s.config, recoveryAt: new Date().toISOString() };
+    await this.carnet.writeSyncState(childId, JSON.stringify(config));
+    this.setState(childId, { ...this.states()[childId], config });
+  }
+
+  /** Après réinstallation : rapatrie les carnets retrouvés sur le serveur (le coffre doit déjà être créé et ouvert). */
+  async restore(account: WebDavAccount, found: FoundCarnet[]): Promise<string[]> {
+    const ids: string[] = [];
+    for (const f of found) {
+      if (this.carnet.hasChild(f.childId)) {
+        f.carnetKey.fill(0);
+        continue;
+      }
+      ids.push(await this.joinServer(f.childId, f.folder, account, f.carnetKey));
+    }
+    return ids;
+  }
+
+  /** Nouveau mot de passe du serveur (changé par la personne qui le gère). */
+  async updateServerPassword(childId: string, password: string): Promise<void> {
+    const s = this.states()[childId];
+    if (!s?.config.server) throw new Error('Carnet non synchronisé');
+    const server = { ...s.config.server, password };
+    await new WebDavClient(server).check().catch((e) => {
+      throw new Error(describeError(e).error ?? TEXTES.echec);
+    });
+    const config = { ...s.config, server };
+    await this.carnet.writeSyncState(childId, JSON.stringify(config));
+    this.setState(childId, { ...s, config, phase: 'ok', error: null });
+    await this.run(childId, false);
+  }
+
   /** Code d'invitation (QR) : contient la clé du carnet, à ne montrer qu'en face à face. */
   async invitation(childId: string): Promise<string> {
     const s = this.states()[childId];
     if (!s) throw new Error('Carnet non synchronisé');
     const carnetKey = this.carnet.carnetKey(childId);
     try {
-      return await encodeInvitation({ provider: 'gdrive', childId, folder: s.config.folderId, carnetKey });
+      return await encodeInvitation({ provider: s.config.provider, childId, folder: s.config.folderId, carnetKey, server: s.config.server });
     } finally {
       carnetKey.fill(0);
     }
   }
 
-  /** Nom du dossier à choisir dans le sélecteur Google, d'après une invitation. */
-  async folderNameOf(code: string): Promise<string> {
-    return folderName((await decodeInvitation(code)).childId);
+  /** Nom du dossier à choisir dans le sélecteur Google (null pour un serveur : rien à choisir). */
+  async folderNameOf(code: string): Promise<{ folder: string; server: string | null }> {
+    const invite = await decodeInvitation(code);
+    invite.carnetKey.fill(0);
+    return { folder: folderName(invite.childId), server: invite.server ? new URL(normalizeServerUrl(invite.server.url)).host : null };
   }
 
   /**
@@ -148,9 +231,10 @@ export class SyncService {
    * (obligatoire avec drive.file), puis reconstruction du carnet sur ce téléphone. Renvoie l'id de l'enfant.
    */
   async join(code: string): Promise<string> {
-    this.requireAvailable();
     const invite = await decodeInvitation(code);
     if (this.carnet.hasChild(invite.childId)) throw new Error(TEXTES.dejaLa);
+    if (invite.provider === 'webdav') return this.joinServer(invite.childId, invite.folder, invite.server!, invite.carnetKey);
+    this.requireAvailable();
     await this.client(true, true);
     const picked = await DriveAuth.pick({ allowFolders: true });
     if (picked.accessToken) this.token = { value: picked.accessToken, at: Date.now() };
@@ -179,6 +263,24 @@ export class SyncService {
     await this.saveReport(invite.childId, config, report);
     this.carnet.selectChild(invite.childId);
     return invite.childId;
+  }
+
+  private async joinServer(childId: string, folder: string, raw: WebDavAccount, carnetKey: Uint8Array): Promise<string> {
+    const server = { ...raw, url: normalizeServerUrl(raw.url) };
+    const storage = new WebDavStorage(new WebDavClient(server), folder);
+    let report: SyncReport;
+    try {
+      report = await this.exclusive(childId, () => joinCarnet(storage, this.carnet, childId, carnetKey));
+    } catch (e) {
+      const d = describeError(e);
+      throw e instanceof WebDavError || e instanceof TypeError ? new Error(d.error ?? TEXTES.echec) : e;
+    } finally {
+      carnetKey.fill(0);
+    }
+    const config: SyncConfig = { v: 1, provider: 'webdav', folderId: folder, server, role: 'member', account: `${server.username} · ${new URL(server.url).host}`, linkedAt: new Date().toISOString(), cursor: {} };
+    await this.saveReport(childId, config, report);
+    this.carnet.selectChild(childId);
+    return childId;
   }
 
   /** Synchronise maintenant (bouton) : peut rouvrir la connexion Google si elle a expiré. */
@@ -218,7 +320,7 @@ export class SyncService {
   }
 
   private schedule(delay: number): void {
-    if (this.vault.state() !== 'unlocked' || !this.available) return;
+    if (this.vault.state() !== 'unlocked') return;
     if (this.timer) clearTimeout(this.timer);
     this.timer = setTimeout(() => {
       this.timer = null;
@@ -262,10 +364,10 @@ export class SyncService {
       return this.patch(childId, { phase: 'offline', error: TEXTES.horsLigne });
     }
     this.patch(childId, { phase: 'syncing', error: null });
+    if (s.config.provider === 'gdrive' && !this.available) return this.patch(childId, { phase: 'error', error: TEXTES.indisponible });
     const attempt = async () => {
-      const client = await this.client(interactive);
       const config = this.states()[childId]?.config ?? s.config;
-      const storage = new DriveStorage(client, config.folderId, config.role !== 'member');
+      const storage = await this.storageFor(config, interactive);
       const report = await syncCarnet(storage, this.carnet, childId, config.cursor);
       await this.saveReport(childId, config, report);
     };
@@ -288,6 +390,14 @@ export class SyncService {
     const next: SyncConfig = { ...config, cursor: report.cursor, lastSyncAt: new Date().toISOString(), quota: report.quota };
     await this.carnet.writeSyncState(childId, JSON.stringify(next));
     this.setState(childId, { config: next, phase: 'ok', error: null, nearlyFull: isNearlyFull(report.quota) });
+  }
+
+  private async storageFor(config: SyncConfig, interactive: boolean): Promise<SyncStorage> {
+    if (config.provider === 'webdav') {
+      if (!config.server) throw new Error('Serveur non configuré');
+      return new WebDavStorage(new WebDavClient(config.server), config.folderId);
+    }
+    return new DriveStorage(await this.client(interactive), config.folderId, config.role !== 'member');
   }
 
   // --- Connexion Google ------------------------------------------------------------
@@ -322,6 +432,14 @@ function describeError(e: unknown): Partial<ChildSync> {
   const code = (e as { code?: string })?.code;
   if (code === 'NEEDS_CONSENT') return { phase: 'needs-auth', error: TEXTES.reconnecter };
   if (e instanceof MissingFolderError) return { phase: 'error', error: TEXTES.dossierInvisible };
+  if (e instanceof WebDavError) {
+    if (e.full) return { phase: 'error', error: TEXTES.serveurPlein, nearlyFull: true };
+    if (e.status === 413) return { phase: 'error', error: TEXTES.serveurTropGros };
+    if (e.status === 401 || e.status === 403) return { phase: 'needs-auth', error: TEXTES.serveurMdp };
+    if (e.status >= 500) return { phase: 'offline', error: TEXTES.serveurInjoignable };
+  }
+  // fetch rejette avec une TypeError quand le serveur est injoignable (DNS, TLS, CORS).
+  if (e instanceof TypeError && /fetch|network|load/i.test(e.message)) return { phase: 'offline', error: TEXTES.serveurInjoignable };
   if (e instanceof DriveError) {
     if (e.full) return { phase: 'error', error: TEXTES.plein, nearlyFull: true };
     if (e.status === 401) return { phase: 'needs-auth', error: TEXTES.reconnecter };

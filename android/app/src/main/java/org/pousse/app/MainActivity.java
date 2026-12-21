@@ -10,6 +10,8 @@ public class MainActivity extends BridgeActivity {
     protected void onCreate(Bundle savedInstanceState) {
         // Plugin local de synchro : jeton drive.file et sélecteur Google natif.
         registerPlugin(DriveAuthPlugin.class);
+        // « Ajouter à mon agenda » : ouvre l'agenda du téléphone, sans autorisation d'accès.
+        registerPlugin(AgendaPlugin.class);
         super.onCreate(savedInstanceState);
         EdgeToEdge.enable(this);
     }

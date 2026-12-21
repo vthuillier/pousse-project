@@ -2,7 +2,8 @@ import { computed, inject, Injectable, signal } from '@angular/core';
 import { CarnetService } from '../core/services';
 import { ExamSchedule, PregnancySchedule, VaccineCalendar } from '../referentiels/types';
 import { ReferentielsService, UpcomingService } from './contracts';
-import { computeUpcoming, localDateTime, todayIso } from './health-logic';
+import { ChildReminders, computeUpcoming, localDateTime, todayIso } from './health-logic';
+import type { ChildProfile, Entry } from '../core/model';
 
 /** Échéances à venir de l'enfant courant : rendez-vous planifiés, prochaines étapes vaccinales non
  * enregistrées (âge réel) et prochains examens obligatoires. Recalculé quand les entrées changent. */
@@ -18,18 +19,31 @@ export class UpcomingServiceImpl extends UpcomingService {
 
   readonly upcoming = computed(() => {
     const child = this.carnet.currentChild();
-    if (!child) return [];
+    return child ? this.compute(child, this.carnet.entries(), 2) : [];
+  });
+
+  /** Plus d'étapes par type : les rappels doivent tenir même si l'app reste fermée plusieurs mois. */
+  readonly forReminders = computed<ChildReminders[]>(() => {
+    const byChild = this.carnet.entriesByChild();
+    return this.carnet.children().map((child) => {
+      const entries = byChild.get(child.id) ?? [];
+      return { childId: child.id, firstName: child.firstName, entries, upcoming: this.compute(child, entries, 8) };
+    });
+  });
+
+  private compute(child: ChildProfile, entries: Entry[], maxPerKind: number) {
     const now = this.clock();
     return computeUpcoming({
       birthDate: child.birthDate,
-      entries: this.carnet.entries(),
+      entries,
       calendar: this.calendar(),
       exams: this.exams(),
       pregnancy: child.expected ? { start: child.expected.pregnancyStart, schedule: this.pregnancy() } : null,
       today: todayIso(now),
       nowLocal: localDateTime(now),
+      maxPerKind,
     });
-  });
+  }
 
   constructor() {
     super();

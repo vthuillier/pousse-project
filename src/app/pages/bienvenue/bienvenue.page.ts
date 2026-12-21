@@ -78,17 +78,6 @@ export class BienvenuePage {
   protected readonly error = signal('');
 
   protected async start(): Promise<void> {
-    if (this.busy()) return;
-    this.busy.set(true);
-    this.error.set('');
-    try {
-      const words = await this.vault.create();
-      this.onboarding.words.set(words);
-      await this.router.navigateByUrl('/creer/cle', { replaceUrl: true });
-    } catch {
-      this.error.set(TEXTES.erreur);
-    } finally {
-      this.busy.set(false);
-    }
+    await this.router.navigateByUrl('/stockage');
   }
 }

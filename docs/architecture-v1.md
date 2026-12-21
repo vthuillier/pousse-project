@@ -82,6 +82,11 @@ Chaque enveloppe : XChaCha20-Poly1305, nonce aléatoire de 24 octets, identifian
 - Plusieurs enfants : après le déverrouillage, l'écran `choisir` demande lequel ouvrir ; sur l'accueil, un glissement horizontal (événements tactiles) passe d'un enfant à l'autre.
 - Bébé attendu : `ChildProfile.expected` (voir `docs/format-v1.md`). L'accueil montre le mois de grossesse et l'avancement jusqu'à la date prévue ; `pages/grossesse` place les étapes du référentiel `suivi-grossesse` sur les dates de la famille (mois civils depuis le début de grossesse) ; `pages/naissance` transforme le carnet en carnet d'enfant. Avant la naissance, croissance, vaccins, examens de l'enfant et fiche d'urgence sont masqués.
 
+## Rappels et agenda
+
+- `features/reminders.service.ts` : notifications locales pour **tous** les enfants (`UpcomingService.forReminders`), replanifiées à chaque changement ; réglages propres au téléphone (types, délai) dans `pages/rappels`. Texte sans donnée médicale : prénom et moment, jamais l'objet.
+- `features/agenda.ts` : « Ajouter à mon agenda » sur un rendez-vous prévu. Android : écran de création d'événement de l'agenda (plugin natif `AgendaPlugin`, sans autorisation) ; ailleurs : fichier `.ics`. La note libre n'est jamais copiée ; l'écran prévient que l'événement n'est plus chiffré.
+
 ## Synchronisation
 
 - `sync/storage.ts` : interface `SyncStorage` (lister, lire, écrire, supprimer, quota) et `MemoryStorage` pour les tests. `sync/drive.ts` : Google Drive, scope `drive.file` seul, jeton obtenu par le plugin natif `DriveAuthPlugin` (Android).
@@ -90,6 +95,7 @@ Chaque enveloppe : XChaCha20-Poly1305, nonce aléatoire de 24 octets, identifian
 - `sync/sync.service.ts` : cycles automatiques (déverrouillage, 4 s après une saisie, retour dans l'app, retour du réseau), jamais de fenêtre Google sans action de l'utilisateur, état visible sur l'accueil et alerte au-delà de 90 % du stockage.
 - Écrans : `pages/synchro` (connexion, état, invitation, arrêt) et `pages/rejoindre` (scan du QR, sélecteur Google).
 - Format du dossier : `docs/format-v1.md`, §4.
+- `sync/webdav.ts` : serveur auto-hébergé de la famille (WebDAV, authentification Basic, https obligatoire). Identifiants gardés dans l'état de synchro, chiffré dans la base. L'invitation (QR) d'un carnet sur serveur porte l'adresse, l'identifiant et le mot de passe. Serveur et guide : `serveur/`, `docs/auto-hebergement.md`. Test de bout en bout contre un vrai serveur : `sync/webdav.e2e.spec.ts` (ignoré sans `POUSSE_E2E_URL`).
 - Limite connue : le profil de l'enfant est remplacé en entier, le plus récent l'emporte. Deux modifications hors ligne de champs différents du profil ne se fusionnent pas.
 - Point à valider sur téléphones : avec `drive.file`, le second parent voit-il les fichiers écrits par le premier après avoir désigné le dossier ? (voir `docs/prototype-v0.md`).
 

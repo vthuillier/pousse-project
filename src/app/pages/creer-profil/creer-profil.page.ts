@@ -7,6 +7,9 @@ import { ChildAvatarComponent } from '../../shared/child-avatar';
 import { ChildFormComponent, ChildFormResult } from '../../shared/child-form';
 import { CompagnonComponent } from '../../shared/compagnon';
 import { PageHeaderComponent } from '../../shared/page-header';
+import { PendingStorage } from '../../shared/pending-storage';
+import { ToastService } from '../../shared/toast';
+import { SyncService } from '../../sync/sync.service';
 
 const TEXTES = {
   etape: 'Étape 2 sur 2',
@@ -108,6 +111,9 @@ export class CreerProfilPage {
   protected readonly T = TEXTES;
   private readonly carnet = inject(CarnetService);
   private readonly router = inject(Router);
+  private readonly pending = inject(PendingStorage);
+  private readonly sync = inject(SyncService);
+  private readonly toast = inject(ToastService);
   protected readonly another = computed(() => this.carnet.children().length > 0);
   protected readonly busy = signal(false);
   protected readonly error = signal('');
@@ -118,6 +124,7 @@ export class CreerProfilPage {
   protected async save(r: ChildFormResult): Promise<void> {
     this.busy.set(true);
     this.error.set('');
+    let next = '/accueil';
     try {
       const child = await this.carnet.createChild({
         firstName: r.firstName,
@@ -132,6 +139,18 @@ export class CreerProfilPage {
         await this.carnet.updateChild({ ...child, photoMediaId: media.id });
       }
       this.carnet.selectChild(child.id);
+      // Stockage choisi au premier lancement : on branche le premier carnet dessus.
+      const choice = this.pending.choice();
+      if (choice === 'server' && this.pending.server()) {
+        try {
+          await this.sync.connectServer(child.id, this.pending.server()!);
+        } catch (e) {
+          this.toast.show(e instanceof Error ? e.message : TEXTES.erreur);
+          next = '/synchro';
+        }
+        if (next === '/accueil') next = '/synchro';
+      } else if (choice === 'drive') next = '/synchro';
+      this.pending.clear();
       this.welcomed.set(this.carnet.children().find((c) => c.id === child.id) ?? child);
       // Le carnet s'ouvre tout seul après un instant, ou tout de suite sur « Ouvrir le carnet ».
       await new Promise<void>((resolve) => {
@@ -141,7 +160,7 @@ export class CreerProfilPage {
           resolve();
         };
       });
-      await this.router.navigateByUrl('/accueil', { replaceUrl: true });
+      await this.router.navigateByUrl(next, { replaceUrl: true });
     } catch {
       this.error.set(TEXTES.erreur);
     } finally {

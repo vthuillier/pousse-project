@@ -14,7 +14,7 @@ import { ToastService } from '../../shared/toast';
 const TEXTES = {
   titre: 'Rejoindre un carnet',
   intro: 'Sur le téléphone de l’autre parent : Réglages, « Synchroniser et inviter l’autre parent », puis « Afficher le QR code ».',
-  indisponible: 'Rejoindre un carnet est possible dans l’app Android.',
+  indisponible: 'Rejoindre un carnet sur Google Drive est possible dans l’app Android.',
   scanner: 'Scanner le QR code',
   arreterScan: 'Arrêter la caméra',
   cadrer: 'Cadrez le QR code affiché sur l’autre téléphone.',
@@ -22,6 +22,9 @@ const TEXTES = {
   code: 'Code d’invitation',
   valider: 'Valider le code',
   etape2: 'Choisir le dossier du carnet',
+  etape2Serveur: 'Télécharger le carnet',
+  etape2ServeurTexte: (hote: string) => `Le carnet est sur le serveur de la famille (${hote}). Rien à choisir : il suffit de continuer.`,
+  continuerServeur: 'Continuer',
   etape2Texte: (nom: string) =>
     `Google va vous demander de choisir un dossier. Choisissez « ${nom} » : c’est le seul que Pousse pourra lire.`,
   continuer: 'Continuer avec Google',
@@ -39,7 +42,7 @@ const TEXTES = {
   template: `
     <main class="page no-nav rise">
       <app-page-header [title]="T.titre" backFallback="/reglages" />
-      @if (!sync.available) { <p class="notice">{{ T.indisponible }}</p> }
+      @if (!sync.available && !server()) { <p class="notice">{{ T.indisponible }}</p> }
       @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
 
       @if (!code()) {
@@ -66,9 +69,15 @@ const TEXTES = {
       } @else {
         <section class="card step" aria-labelledby="e2">
           <span class="icon-badge growth"><app-icon [icon]="FolderOpen" /></span>
-          <h2 id="e2">{{ T.etape2 }}</h2>
-          <p class="muted">{{ T.etape2Texte(folder()) }}</p>
-          <button type="button" class="btn block" [disabled]="busy() || !sync.available" (click)="join()">{{ busy() ? T.telechargement : T.continuer }}</button>
+          @if (server(); as hote) {
+            <h2 id="e2">{{ T.etape2Serveur }}</h2>
+            <p class="muted">{{ T.etape2ServeurTexte(hote) }}</p>
+            <button type="button" class="btn block" [disabled]="busy()" (click)="join()">{{ busy() ? T.telechargement : T.continuerServeur }}</button>
+          } @else {
+            <h2 id="e2">{{ T.etape2 }}</h2>
+            <p class="muted">{{ T.etape2Texte(folder()) }}</p>
+            <button type="button" class="btn block" [disabled]="busy() || !sync.available" (click)="join()">{{ busy() ? T.telechargement : T.continuer }}</button>
+          }
         </section>
       }
     </main>
@@ -97,6 +106,7 @@ export class RejoindrePage implements OnDestroy {
 
   protected readonly code = signal<string | null>(null);
   protected readonly folder = signal('');
+  protected readonly server = signal<string | null>(null);
   protected readonly manual = signal('');
   protected readonly scanning = signal(false);
   protected readonly busy = signal(false);
@@ -130,7 +140,9 @@ export class RejoindrePage implements OnDestroy {
   protected async accept(text: string): Promise<void> {
     this.error.set('');
     try {
-      this.folder.set(await this.sync.folderNameOf(text));
+      const info = await this.sync.folderNameOf(text);
+      this.folder.set(info.folder);
+      this.server.set(info.server);
       this.code.set(text.trim());
     } catch (e) {
       this.error.set(e instanceof Error ? e.message : TEXTES.erreur);
@@ -150,7 +162,7 @@ export class RejoindrePage implements OnDestroy {
     } catch (e) {
       console.warn(e);
       const msg = e instanceof Error ? e.message : '';
-      this.error.set(/code 16|annul/i.test(msg) ? TEXTES.annule : msg && !msg.startsWith('Google Drive (') ? msg : TEXTES.erreur);
+      this.error.set(/code 16|annul/i.test(msg) ? TEXTES.annule : msg && !/^(Google Drive|Serveur) \(/.test(msg) ? msg : TEXTES.erreur);
     } finally {
       this.busy.set(false);
     }

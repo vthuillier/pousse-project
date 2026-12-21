@@ -103,9 +103,20 @@ export class SecureCarnetService extends CarnetService implements SyncBridge {
     () => this.children().find((c) => c.id === this.selected()) ?? this.children()[0] ?? null,
   );
   /** Vue calculée par project() : recalculée à chaque changement des événements. */
+  readonly entriesByChild = computed(() => {
+    const byChild = new Map<string, BookEvent[]>();
+    for (const e of this.events()) {
+      const list = byChild.get(e.childId);
+      if (list) list.push(e);
+      else byChild.set(e.childId, [e]);
+    }
+    const out = new Map<string, ReturnType<typeof project>>();
+    for (const c of this.profiles()) out.set(c.id, project(byChild.get(c.id) ?? []));
+    return out;
+  });
   readonly entries = computed(() => {
     const child = this.currentChild();
-    return child ? project(this.events().filter((e) => e.childId === child.id)) : [];
+    return child ? (this.entriesByChild().get(child.id) ?? []) : [];
   });
 
   constructor(private readonly vault: SecureVaultService) {

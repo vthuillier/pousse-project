@@ -1,8 +1,8 @@
 import { describe, expect, it } from 'vitest';
-import { Entry } from '../core/model';
+import { Entry, Upcoming } from '../core/model';
 import { ExamSchedule, PregnancySchedule, ReferentialMeta, VaccineCalendar } from '../referentiels/types';
 import {
-  addMonths, ageInMonths, appointmentBody, computeUpcoming, examViews, formatDateLong, formatTime, planNotifications, stableId,
+  DEFAULT_REMINDER_PREFS, addMonths, ageInMonths, appointmentBody, computeUpcoming, examViews, formatDateLong, formatTime, planNotifications, stableId,
   pregnancyMonth, pregnancyProgress, pregnancyViews, vaccineSteps, vaccineSummary,
 } from './health-logic';
 
@@ -111,13 +111,14 @@ describe('échéances à venir', () => {
 
 describe('rappels', () => {
   const now = new Date(2026, 11, 21, 12, 0);
+  const one = (entries: Entry[], upcoming: Upcoming[]) => [{ childId: 'c', firstName: 'Léa', entries, upcoming }];
   it('rendez-vous : une notification passée (veille à 10 h 30 < maintenant) est ignorée', () => {
     const e = entry({ id: 'r1', type: 'appointment', occurredAt: '2026-12-22', payload: { title: 'Pédiatre', dateTime: '2026-12-22T10:30', status: 'planned', reminderMinutesBefore: 24 * 60 } });
-    expect(planNotifications([e], [], now)).toEqual([]);
+    expect(planNotifications(one([e], []), now)).toEqual([]);
   });
   it('rendez-vous : notification selon reminderMinutesBefore, texte sans donnée médicale', () => {
     const e = entry({ id: 'r2', type: 'appointment', occurredAt: '2026-12-22', payload: { title: 'Pédiatre', dateTime: '2026-12-22T10:30', status: 'planned', reminderMinutesBefore: 60 } });
-    const plan = planNotifications([e], [], now);
+    const plan = planNotifications(one([e], []), now);
     expect(plan).toHaveLength(1);
     expect(plan[0].at).toEqual(new Date(2026, 11, 22, 9, 30));
     expect(plan[0].body).toBe("Rendez-vous aujourd'hui à 10 h 30.");
@@ -127,27 +128,53 @@ describe('rappels', () => {
   it('pas de rappel si null, annulé ou passé', () => {
     const mk = (id: string, status: 'planned' | 'cancelled', reminder: number | null, dt: string) =>
       entry({ id, type: 'appointment', occurredAt: dt.slice(0, 10), payload: { title: 't', dateTime: dt, status, reminderMinutesBefore: reminder } });
-    expect(planNotifications([mk('a', 'planned', null, '2027-01-05T10:00'), mk('b', 'cancelled', 60, '2027-01-05T10:00'), mk('c', 'planned', 60, '2026-12-01T10:00')], [], now)).toEqual([]);
+    expect(planNotifications(one([mk('a', 'planned', null, '2027-01-05T10:00'), mk('b', 'cancelled', 60, '2027-01-05T10:00'), mk('c', 'planned', 60, '2026-12-01T10:00')], []), now)).toEqual([]);
   });
   it('étapes et examens : 7 jours avant, à 9 h', () => {
-    const plan = planNotifications([], [{ id: 'vax:s11', kind: 'vaccine-step', title: 'x', date: '2027-01-12', refId: 's11' }, { id: 'exam:e1', kind: 'exam', title: 'y', date: '2026-12-23', refId: 'e1' }], now);
+    const plan = planNotifications(one([], [{ id: 'vax:s11', kind: 'vaccine-step', title: 'x', date: '2027-01-12', refId: 's11' }, { id: 'exam:e1', kind: 'exam', title: 'y', date: '2026-12-23', refId: 'e1' }]), now);
     expect(plan).toHaveLength(1);
     expect(plan[0].at).toEqual(new Date(2027, 0, 5, 9, 0));
     expect(plan[0].body).not.toMatch(/vaccin/i);
   });
   it('plusieurs échéances le même jour : une seule notification', () => {
     const plan = planNotifications(
-      [],
-      [
+      one([], [
         { id: 'vax:s4', kind: 'vaccine-step', title: 'x', date: '2027-01-12', refId: 's4' },
         { id: 'exam:e4', kind: 'exam', title: 'y', date: '2027-01-12', refId: 'e4' },
         { id: 'exam:e5', kind: 'exam', title: 'z', date: '2027-02-12', refId: 'e5' },
-      ],
+      ]),
       now,
     );
     expect(plan).toHaveLength(2);
     expect(plan[0].body).toBe('2 rappels du carnet sont prévus dans 7 jours. Ouvrez Pousse pour les voir.');
     expect(plan[1].body).toBe('Un rappel du carnet est prévu dans 7 jours. Ouvrez Pousse pour le voir.');
+  });
+  it('plusieurs enfants : rappels de chacun, prénom dans le texte, objet jamais', () => {
+    const appt = entry({ id: 'r9', type: 'appointment', occurredAt: '2027-01-05', payload: { title: 'Pédiatre', dateTime: '2027-01-05T10:00', status: 'planned', reminderMinutesBefore: 24 * 60 } });
+    const plan = planNotifications(
+      [
+        { childId: 'a', firstName: 'Léa', entries: [appt], upcoming: [] },
+        { childId: 'b', firstName: 'Tom', entries: [], upcoming: [{ id: 'vax:s2', kind: 'vaccine-step', title: 'Vaccins · 2 mois', date: '2027-01-12', refId: 's2' }] },
+      ],
+      now,
+    );
+    expect(plan.map((p) => p.body)).toEqual([
+      'Rendez-vous de Léa demain à 10 h.',
+      'Un rappel du carnet de Tom est prévu dans 7 jours. Ouvrez Pousse pour le voir.',
+    ]);
+    expect(plan.map((p) => p.body).join(' ')).not.toMatch(/Pédiatre|vaccin/i);
+  });
+  it('réglages : délai choisi et types coupés', () => {
+    const up: Upcoming[] = [
+      { id: 'vax:s2', kind: 'vaccine-step', title: 'x', date: '2027-01-12', refId: 's2' },
+      { id: 'exam:e2', kind: 'exam', title: 'y', date: '2027-01-20', refId: 'e2' },
+    ];
+    const plan = planNotifications(one([], up), now, { ...DEFAULT_REMINDER_PREFS, leadDays: 1, exams: false });
+    expect(plan).toHaveLength(1);
+    expect(plan[0].at).toEqual(new Date(2027, 0, 11, 9, 0));
+    expect(plan[0].body).toBe('Un rappel du carnet est prévu demain. Ouvrez Pousse pour le voir.');
+    const none = planNotifications(one([entry({ id: 'r3', type: 'appointment', occurredAt: '2027-01-05', payload: { title: 't', dateTime: '2027-01-05T10:00', status: 'planned', reminderMinutesBefore: 60 } })], []), now, { ...DEFAULT_REMINDER_PREFS, appointments: false });
+    expect(none).toEqual([]);
   });
   it('identifiants stables, entiers 32 bits positifs', () => {
     expect(stableId('appt:1')).toBe(stableId('appt:1'));

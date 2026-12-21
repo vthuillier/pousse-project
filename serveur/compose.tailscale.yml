@@ -1,0 +1,9 @@
+# Variante sans port ouvert sur internet : le serveur n'écoute que sur 127.0.0.1:6065 et Tailscale
+# fournit l'adresse https (tailscale serve). Les téléphones doivent être sur le même tailnet.
+# Utilisation : ./install.sh --tailscale
+services:
+  webdav:
+    ports:
+      - "127.0.0.1:6065:6065"
+  caddy:
+    profiles: [desactive]

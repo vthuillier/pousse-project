@@ -77,6 +77,10 @@ Produite par « Exporter » : un fichier par enfant, `*.json`. **Elle contient l
 
 Versionnement : `formatVersion` change quand la structure de l'archive change de façon incompatible ; les ajouts de champs facultatifs ne changent pas la version. Un lecteur doit ignorer les champs inconnus. `eventSchema` est la version des événements contenus.
 
+### Récupération par mot de passe (serveur auto-hébergé)
+
+`<carnet>/recovery.enc`, JSON : `{ "v": 1, "childId", "salt", "ops", "mem", "key" }`. `key` est l'enveloppe (§3, donnée associée `pousse-recovery:<childId>`) de la clé du carnet, chiffrée par une clé Argon2id (`ops`, `mem`, `salt`) dérivée du mot de passe de récupération normalisé NFKC. Un lecteur refuse `mem` hors de 8 à 256 Mo et `ops` hors de 1 à 10.
+
 ## 3. Enveloppe chiffrée
 
 Tout ce qui est chiffré sur l'appareil utilise la même enveloppe binaire (XChaCha20-Poly1305 IETF de libsodium) :

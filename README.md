@@ -2,7 +2,9 @@
 
 Carnet de suivi d'un enfant, open source, local d'abord et chiffré de bout en bout. Voir `CLAUDE.md` et `docs/conception.md`.
 
-État : app locale v1 (Android), plus la synchronisation et le partage entre parents via Google Drive (début de la v2).
+État : app locale v1 (Android), plus la synchronisation et le partage entre parents via Google Drive ou un serveur auto-hébergé (début de la v2).
+
+**Héberger son propre serveur** : [`docs/auto-hebergement.md`](docs/auto-hebergement.md). Avec un agent (Claude Code, Codex…), donnez-lui le lien de ce dépôt et demandez d'installer le serveur Pousse : il suivra [`serveur/INSTALLATION-AGENT.md`](serveur/INSTALLATION-AGENT.md).
 
 Documentation :
 - [`docs/architecture-v1.md`](docs/architecture-v1.md) : organisation du code, données, synchronisation, vérifications faites.

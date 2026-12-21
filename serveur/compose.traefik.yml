@@ -1,0 +1,28 @@
+# Variante pour une machine où un Traefik existant tient déjà les ports 80 et 443 : Caddy n'est pas lancé,
+# le serveur WebDAV rejoint le réseau de Traefik et s'annonce par des labels.
+# Utilisation : ./install.sh --traefik <réseau> [--certresolver <nom>] [--entree <entrypoint>] --domaine … --famille …
+services:
+  webdav:
+    networks: [interne, traefik]
+    labels:
+      traefik.enable: "true"
+      traefik.docker.network: ${TRAEFIK_RESEAU:?}
+      traefik.http.routers.pousse.rule: Host(`${POUSSE_DOMAINE}`)
+      traefik.http.routers.pousse.entrypoints: ${TRAEFIK_ENTREE:-https}
+      traefik.http.routers.pousse.tls: "true"
+      traefik.http.routers.pousse.tls.certresolver: ${TRAEFIK_CERTRESOLVER:?}
+      traefik.http.routers.pousse.middlewares: pousse-entetes,pousse-taille
+      traefik.http.middlewares.pousse-entetes.headers.stsSeconds: "31536000"
+      traefik.http.middlewares.pousse-entetes.headers.contentTypeNosniff: "true"
+      traefik.http.middlewares.pousse-entetes.headers.referrerPolicy: no-referrer
+      traefik.http.middlewares.pousse-entetes.headers.customResponseHeaders.X-Robots-Tag: noindex, nofollow
+      # Photos et documents chiffrés : 64 Mo au plus par fichier.
+      traefik.http.middlewares.pousse-taille.buffering.maxRequestBodyBytes: "67108864"
+      traefik.http.services.pousse.loadbalancer.server.port: "6065"
+  caddy:
+    profiles: [desactive]
+
+networks:
+  traefik:
+    external: true
+    name: ${TRAEFIK_RESEAU:?}

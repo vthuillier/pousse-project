@@ -1,7 +1,8 @@
 // Détail d'une entrée (/entree/:id) : lecture, modification (correction), suppression définitive.
 import { ChangeDetectionStrategy, Component, computed, inject, input, signal } from '@angular/core';
-import { Pencil, Trash2 } from 'lucide';
-import type { ContentPayload, Entry } from '../../core/model';
+import { CalendarPlus, Pencil, Trash2 } from 'lucide';
+import type { AppointmentPayload, ContentPayload, Entry } from '../../core/model';
+import { Agenda, appointmentEvent } from '../../features/agenda';
 import { CarnetService } from '../../core/services';
 import { RemindersService } from '../../features/contracts';
 import { ConfirmSheetComponent } from '../../shared/confirm-sheet';
@@ -22,6 +23,9 @@ const TEXTES = {
   corrigeAide: 'Cette entrée a été corrigée. Le carnet garde l’historique des modifications.',
   age: (a: string) => `À ${a}`,
   modifier: 'Modifier',
+  agenda: 'Ajouter à mon agenda',
+  agendaAide: 'Copie le rendez-vous dans l’agenda du téléphone (Google Agenda…). Là-bas, il n’est plus chiffré.',
+  agendaAucun: 'Aucune application d’agenda sur ce téléphone.',
   supprimer: 'Supprimer',
   modifierTitre: 'Modifier l’entrée',
   enregistrer: 'Enregistrer les modifications',
@@ -69,6 +73,12 @@ const TEXTES = {
               </div>
             </section>
           }
+          @if (appointment(); as a) {
+            <div class="agenda">
+              <button type="button" class="btn block outline" (click)="toAgenda(a)"><app-icon [icon]="CalendarPlus" /> {{ T.agenda }}</button>
+              <p class="small muted">{{ T.agendaAide }}</p>
+            </div>
+          }
           @if (error()) { <p class="notice danger" role="alert">{{ error() }}</p> }
           <div class="actions">
             <button type="button" class="btn secondary" (click)="editing.set(true)"><app-icon [icon]="Pencil" /> {{ T.modifier }}</button>
@@ -98,12 +108,30 @@ const TEXTES = {
     .grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 6px; }
     .cell { aspect-ratio: 1; padding: 0; border: 0; border-radius: 14px; overflow: hidden; cursor: pointer; background: var(--border-soft); }
     .actions { display: grid; grid-template-columns: 1fr 1fr; gap: var(--s-md); }
+    .agenda { display: flex; flex-direction: column; gap: var(--s-xs, 4px); }
   `,
 })
 export class EntreePage {
   protected readonly T = TEXTES;
   protected readonly Pencil = Pencil;
   protected readonly Trash2 = Trash2;
+  protected readonly CalendarPlus = CalendarPlus;
+  /** Rendez-vous à venir encore prévu : seul cas où l'ajout à l'agenda a du sens. */
+  protected readonly appointment = computed<AppointmentPayload | null>(() => {
+    const e = this.entry();
+    if (e?.type !== 'appointment') return null;
+    const p = e.payload as AppointmentPayload;
+    return p.status === 'planned' && p.dateTime ? p : null;
+  });
+
+  protected async toAgenda(p: AppointmentPayload): Promise<void> {
+    this.error.set('');
+    try {
+      await Agenda.add(appointmentEvent(p, this.carnet.currentChild()?.firstName ?? ''));
+    } catch (e) {
+      this.error.set((e as { code?: string })?.code === 'NO_CALENDAR' ? TEXTES.agendaAucun : TEXTES.erreur);
+    }
+  }
   private readonly carnet = inject(CarnetService);
   private readonly nav = inject(NavBack);
   private readonly toast = inject(ToastService);

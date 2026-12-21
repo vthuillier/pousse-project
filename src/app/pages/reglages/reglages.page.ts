@@ -2,7 +2,7 @@
 import type { ChildProfile } from '../../core/model';
 import { ChangeDetectionStrategy, Component, inject, signal } from '@angular/core';
 import { Router, RouterLink } from '@angular/router';
-import { BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, ShieldAlert, Siren, Trash2 } from 'lucide';
+import { Bell, BookOpen, ChevronRight, Cloud, Database, FileDown, FileJson, Fingerprint, Lock, Plus, QrCode, ShieldAlert, Siren, Trash2 } from 'lucide';
 import type { IconNode } from 'lucide';
 import { CarnetService, VaultService } from '../../core/services';
 import { ExportService, PdfService, ReferentielsService } from '../../features/contracts';
@@ -52,6 +52,9 @@ const TEXTES = {
   statutNonRelu: 'Non relu par un professionnel',
   statutManquant: 'Référentiel manquant',
   partage: 'Partage et synchronisation',
+  rappels: 'Rappels',
+  rappelsTitre: 'Notifications de rappel',
+  rappelsAide: 'Rendez-vous, vaccins, examens, grossesse : quand et quoi.',
   synchro: 'Synchroniser et inviter l’autre parent',
   synchroAide: 'Avec votre Google Drive, chiffré de bout en bout.',
   rejoindre: 'Rejoindre un carnet partagé',
@@ -104,6 +107,17 @@ const TEXTES = {
           <a class="row-item" routerLink="/rejoindre">
             <span class="icon-badge action"><app-icon [icon]="QrCode" /></span>
             <span class="grow"><span class="title">{{ T.rejoindre }}</span><span class="sub">{{ T.rejoindreAide }}</span></span>
+            <app-icon [icon]="ChevronRight" />
+          </a>
+        </div>
+      </section>
+
+      <section aria-labelledby="s-rap">
+        <h2 id="s-rap" class="sec">{{ T.rappels }}</h2>
+        <div class="list">
+          <a class="row-item" routerLink="/rappels">
+            <span class="icon-badge reminder"><app-icon [icon]="Bell" /></span>
+            <span class="grow"><span class="title">{{ T.rappelsTitre }}</span><span class="sub">{{ T.rappelsAide }}</span></span>
             <app-icon [icon]="ChevronRight" />
           </a>
         </div>
@@ -197,6 +211,7 @@ const TEXTES = {
   `,
 })
 export class ReglagesPage {
+  protected readonly Bell = Bell;
   protected readonly T = TEXTES;
   protected readonly ChevronRight = ChevronRight;
   protected readonly Plus = Plus;
