@@ -43,6 +43,7 @@ const MAIN_EXPECTED: ContentType[] = ['photo', 'memory', 'appointment', 'documen
   selector: 'app-ajouter-page',
   imports: [IconComponent, EntryFormComponent],
   changeDetection: ChangeDetectionStrategy.OnPush,
+  host: { '(document:keydown.escape)': 'close()' },
   template: `
     <div class="backdrop">
       <main class="sheet-full">

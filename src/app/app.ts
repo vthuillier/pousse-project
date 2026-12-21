@@ -1,7 +1,7 @@
 import { purgeClearFiles } from './features/share-file';
 // Coquille de l'app : contenu routé + barre de navigation (Accueil, Croissance, +, Santé, Souvenirs).
 import { NavBack } from './shared/nav-back';
-import { Component, computed, inject } from '@angular/core';
+import { Component, HostListener, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, NavigationCancel, NavigationEnd, NavigationError, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map, take } from 'rxjs';
@@ -22,8 +22,8 @@ import { IconComponent } from './shared/icon';
         <a routerLink="/croissance" [attr.aria-current]="current === 'croissance' ? 'page' : null">
           <app-icon [icon]="TrendingUp" /><span>Croissance</span>
         </a>
-        <a class="fab" routerLink="/ajouter" aria-label="Ajouter une entrée">
-          <app-icon [icon]="Plus" [strokeWidth]="2.5" />
+        <a class="fab" routerLink="/ajouter" aria-label="Ajouter une entrée" title="Ajouter une entrée (touche N)">
+          <app-icon [icon]="Plus" [strokeWidth]="2.5" /><span class="fab-label" aria-hidden="true">Ajouter</span>
         </a>
         <a routerLink="/sante" [attr.aria-current]="current === 'sante' ? 'page' : null">
           <app-icon [icon]="HeartPulse" /><span>Santé</span>
@@ -74,6 +74,51 @@ import { IconComponent } from './shared/icon';
       box-shadow: var(--shadow-fab);
     }
     .tabbar a.fab app-icon { font-size: 30px; }
+    .fab-label { display: none; }
+
+    /* Ordinateur : navigation latérale à la place de la barre du bas. */
+    @media (min-width: 1024px) {
+      .tabbar {
+        inset: 0 auto 0 0;
+        width: 232px;
+        height: auto;
+        padding: var(--s-xl) var(--s-md);
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        justify-content: flex-start;
+        gap: var(--s-xs, 4px);
+        border-top: 0;
+        border-right: 1px solid var(--border-soft);
+      }
+      .tabbar a {
+        flex-direction: row;
+        justify-content: flex-start;
+        gap: var(--s-md);
+        min-height: 48px;
+        padding: 0 var(--s-md);
+        border-radius: 14px;
+        font-size: 15px;
+        transition: background-color 150ms var(--ease-out), color 150ms var(--ease-out);
+      }
+      .tabbar a:hover { background: var(--action-tint); color: var(--action-on-tint, var(--action)); }
+      .tabbar a[aria-current='page'] { background: var(--action-tint); }
+      /* Le bouton d'ajout passe en tête de colonne, avec son libellé. */
+      .tabbar a.fab {
+        order: -1;
+        justify-self: auto;
+        width: auto;
+        height: 52px;
+        margin: 0 0 var(--s-lg);
+        gap: var(--s-sm);
+        justify-content: center;
+        font-weight: 800;
+        font-size: 16px;
+      }
+      .tabbar a.fab:hover { background: var(--action); color: #fff; filter: brightness(1.08); }
+      .tabbar a.fab app-icon { font-size: 22px; }
+      .fab-label { display: inline; }
+    }
   `,
 })
 export class App {
@@ -114,4 +159,14 @@ export class App {
     { initialValue: null },
   );
   protected readonly hasNav = computed(() => this.nav() !== null);
+
+  /** Ordinateur : « N » ouvre l'ajout d'une entrée, hors champ de saisie. */
+  @HostListener('document:keydown', ['$event'])
+  protected onKey(e: KeyboardEvent): void {
+    if (e.key.toLowerCase() !== 'n' || e.ctrlKey || e.metaKey || e.altKey || !this.hasNav()) return;
+    const t = e.target as HTMLElement | null;
+    if (t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName))) return;
+    e.preventDefault();
+    void this.router.navigateByUrl('/ajouter');
+  }
 }

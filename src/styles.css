@@ -128,6 +128,28 @@ textarea {
 }
 .page.no-nav { padding-bottom: calc(var(--safe-bottom) + var(--s-xxl)); }
 
+/* Ordinateur (>= 1024 px) : navigation latérale de 232 px, contenu plus large et centré dans l'espace restant. */
+@media (min-width: 1024px) {
+  .page:not(.no-nav) {
+    max-width: 720px;
+    margin-left: max(264px, calc((100% + 232px - 720px) / 2));
+    margin-right: var(--s-xl);
+    padding-top: var(--s-xxl);
+    padding-bottom: var(--s-xxl);
+  }
+}
+
+/* Survol : seulement avec une souris (jamais collé après un toucher). */
+@media (hover: hover) {
+  a.row-item:hover, button.row-item:hover { background: var(--action-tint); }
+  .chip:hover:not([aria-pressed='true']):not(.selected) { border-color: var(--action); }
+  .btn:hover:not(:disabled) { filter: brightness(1.07); }
+  .icon-btn:hover { background: var(--action-tint); }
+  a.card:hover { box-shadow: var(--shadow-card), 0 0 0 2px var(--action-tint); }
+  button, a, [role='radio'], [role='switch'] { cursor: pointer; }
+  button:disabled { cursor: not-allowed; }
+}
+
 .page-header {
   display: flex;
   align-items: center;
